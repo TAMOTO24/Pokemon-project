@@ -1,3 +1,4 @@
+/* global globalThis */
 /*!
 ReactDrops Component License 1.0
 
@@ -95,16 +96,16 @@ This license does not limit rights or exceptions that applicable law makes
 non-waivable. No other permissions are granted by implication.
 */
 import { prepareLogo } from './enamel-material';
-self.onmessage = ({ data }) => {
+globalThis.onmessage = ({ data }) => {
     const { id, pixels, background } = data;
     try {
         const result = prepareLogo(pixels, background);
         const transfer = [result.colors.buffer, result.outline.buffer];
         if (result.wires)
             transfer.push(result.wires.buffer);
-        self.postMessage({ id, result }, { transfer });
+        globalThis.postMessage({ id, result }, { transfer });
     }
     catch {
-        self.postMessage({ id });
+        globalThis.postMessage({ id });
     }
 };
