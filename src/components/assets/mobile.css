@@ -111,3 +111,10 @@
   .card-info { padding: 9px 7px; }
   .card-info h3 { font-size: 15px; }
 }
+.detail-art .pin-interactive { width: min(60%, 175px); }
+@media (max-width: 540px) {
+  .detail-art .pin-interactive { width: min(55%, 140px); }
+  .card-actions .favorite-button, .card-actions .card-view-button, .card-actions .card-pin-button { height: 44px; }
+  .filter-list:not(.filters-expanded) { scrollbar-width: none; }
+  .filter-list:not(.filters-expanded)::-webkit-scrollbar { display: none; }
+}
