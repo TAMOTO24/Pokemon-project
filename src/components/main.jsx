@@ -79,7 +79,8 @@ export default function Main() {
     return () => document.removeEventListener('keydown', handleShortcut);
   }, [selected]);
   const toggleFavorite = id => setFavorites(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]);
-  const changeView = v => { setView(v); setPage(0); setQuery(''); setTypes([]); };
+  const resetFilters = () => { setPage(0); setQuery(''); setTypes([]); };
+  const changeView = v => { setView(v); resetFilters(); };
   const toggleType = type => {
     setTypes(old => type === 'all' ? [] : old.includes(type) ? old.filter(t => t !== type) : [...old, type]);
     setPage(0);
@@ -145,7 +146,7 @@ export default function Main() {
           </div>
           <div className={`filter-list ${moreTypes ? 'filters-expanded' : ''}`}>
             <FilterButton type="all" active={!types.length} onClick={() => toggleType('all')}/>
-            {[...primaryTypes, ...(moreTypes ? otherTypes : [])].map(t => <FilterButton key={t} type={t} active={types.includes(t)} onClick={() => toggleType(t)}/>)}
+            {[...primaryTypes, ...otherTypes.filter(t => moreTypes || types.includes(t))].map(t => <FilterButton key={t} type={t} active={types.includes(t)} onClick={() => toggleType(t)}/>)}
           </div>
         </div>
         <div className="catalog-toolbar">
@@ -157,6 +158,7 @@ export default function Main() {
           favorite={favorites.includes(p.id)} onFavorite={() => toggleFavorite(p.id)} onOpen={mode => { setDetailView(mode); setSelected(p); }}/>)}</div> :
           <div className="empty-state"><Search size={30}/><h3>No Pokémon found</h3>
             <p>{view === 'favorites' && !favorites.length ? 'Save Pokémon with the heart button to build your collection.' : 'Try another search, clear filters, or include evolved forms.'}</p>
+            {(query || types.length > 0) && <button onClick={resetFilters}>Clear search and filters</button>}
             {!includeEvolutions && view === 'explore' && <button onClick={() => { setIncludeEvolutions(true); setPage(0); }}>Include evolved forms</button>}
             <button onClick={() => { changeView('explore'); }}>Explore all Pokémon <ArrowRight size={15}/></button>
           </div>}

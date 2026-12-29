@@ -13,7 +13,7 @@ button { cursor: pointer; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #9872ed; outline-offset: 3px; }
 button:disabled { cursor: not-allowed; }
 ::selection { background: #d9c7ff; color: #241343; }
-.search-shortcut { border: 1px solid #e6e0ef; border-radius: 5px; padding: 2px 6px; font: 12px inherit; color: #786e89; background: #f7f4fb; }
+.search-shortcut { border: 1px solid #e6e0ef; border-radius: 5px; padding: 2px 6px; font-size: 12px; color: #786e89; background: #f7f4fb; }
 .back-top { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 8px; background: #eee8fa; color: #6545aa; padding: 7px 9px; font-size: 12px; font-weight: 650; }
 .back-top:hover { background: #e1d5f8; }
 @media (max-width: 540px) {
