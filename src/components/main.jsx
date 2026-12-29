@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, CircleDot, Heart, Layers2, Pin, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleDot, Heart, Layers2, Pin, Search, X } from 'lucide-react';
 import { typeInfo, art, number, title, palette, Ball, TypeChip } from './pokemon-ui';
 import { Details, PokemonImage, ViewPicker, viewModes } from './pokemon-details';
 import catalog from '../species.json';
@@ -64,8 +64,20 @@ export default function Main() {
   const [detailView, setDetailView] = useState('artwork');
   const [includeEvolutions, setIncludeEvolutions] = useState(false);
   const sectionRef = useRef(null);
+  const searchRef = useRef(null);
   const closeDetails = React.useCallback(() => setSelected(null), []);
   useEffect(() => { try { localStorage.setItem('pokedex-favorites', JSON.stringify(favorites)); } catch {} }, [favorites]);
+  useEffect(() => {
+    const handleShortcut = event => {
+      const target = event.target;
+      if (selected || event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey ||
+          target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName)) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    };
+    document.addEventListener('keydown', handleShortcut);
+    return () => document.removeEventListener('keydown', handleShortcut);
+  }, [selected]);
   const toggleFavorite = id => setFavorites(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]);
   const changeView = v => { setView(v); setPage(0); setQuery(''); setTypes([]); };
   const toggleType = type => {
@@ -118,8 +130,9 @@ export default function Main() {
           <div><div className="section-kicker"><span className="kicker-line"/> COLLECTION</div>
             <h2>{view === 'favorites' ? 'Your favorites' : 'Pokémon explorer'} <span className="count-pill">{filtered.length.toLocaleString()}</span></h2>
           </div>
-          <label className="search-box"><Search size={19}/><input placeholder="Search name or number..." value={query}
+          <label className="search-box"><Search size={19}/><input ref={searchRef} aria-keyshortcuts="/" placeholder="Search name or number..." value={query}
             onChange={e => { setQuery(e.target.value); setPage(0); }} aria-label="Search Pokémon by name or number"/>
+            {!query && <kbd className="search-shortcut" aria-hidden="true">/</kbd>}
             {query && <button onClick={() => { setQuery(''); setPage(0); }} aria-label="Clear search"><X size={16}/></button>}
           </label>
         </div>
@@ -162,7 +175,11 @@ export default function Main() {
         </div>}
       </section>
     </main>
-    <footer className="site-footer"><Ball/> Pokédex Field Guide <span>Data & artwork · PokéAPI</span></footer>
+    <footer className="site-footer"><Ball/> Pokédex Field Guide <span>Data & artwork · PokéAPI</span>
+      <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
+        <ArrowUp size={15}/> Back to top
+      </button>
+    </footer>
     {selected && <Details item={selected} catalog={catalog} pokemonById={pokemonById} onSelect={setSelected} initialView={detailView} favorite={favorites.includes(selected.id)} onFavorite={() => toggleFavorite(selected.id)} onClose={closeDetails}/>}
   </>;
 }
