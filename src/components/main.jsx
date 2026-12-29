@@ -122,13 +122,15 @@ export default function Main() {
           </label>
         </div>
         <div className="filters">
-          <div className="filter-label">Filter by type</div>
-          <div className="filter-list">
-            <FilterButton type="all" active={!types.length} onClick={() => toggleType('all')}/>
-            {[...primaryTypes, ...(moreTypes ? otherTypes : [])].map(t => <FilterButton key={t} type={t} active={types.includes(t)} onClick={() => toggleType(t)}/>)}
+          <div className="filter-heading">
+            <div className="filter-label">Filter by type</div>
             <button className="more-button" aria-expanded={moreTypes} onClick={() => setMoreTypes(!moreTypes)}>
               {moreTypes ? 'Less' : 'More types'} <ArrowDown size={14} className={moreTypes ? 'rotate' : ''}/>
             </button>
+          </div>
+          <div className={`filter-list ${moreTypes ? 'filters-expanded' : ''}`}>
+            <FilterButton type="all" active={!types.length} onClick={() => toggleType('all')}/>
+            {[...primaryTypes, ...(moreTypes ? otherTypes : [])].map(t => <FilterButton key={t} type={t} active={types.includes(t)} onClick={() => toggleType(t)}/>)}
           </div>
         </div>
         <div className="catalog-toolbar">
