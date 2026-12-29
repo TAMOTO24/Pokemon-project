@@ -1,0 +1,40 @@
+import React from 'react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import Main from './main';
+
+jest.mock('./enamel-pin', () => ({ EnamelPin: () => <span>Enamel preview</span> }));
+
+beforeEach(() => localStorage.clear());
+
+test('search can include evolved forms', () => {
+  render(<Main/>);
+  fireEvent.change(screen.getByRole('textbox', { name: /search pokémon/i }), { target: { value: 'Ivysaur' } });
+  expect(screen.getByText('No Pokémon found')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Include evolved forms' }));
+  expect(screen.getByRole('button', { name: 'View Ivysaur details' })).toBeInTheDocument();
+});
+
+test('favorites are saved and shown in the collection', () => {
+  render(<Main/>);
+  fireEvent.click(screen.getByRole('button', { name: 'Add Bulbasaur to favorites' }));
+  expect(JSON.parse(localStorage.getItem('pokedex-favorites'))).toContain(1);
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: /favorites/i }));
+  expect(screen.getByRole('heading', { name: /your favorites/i })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'View Bulbasaur details' })).toBeInTheDocument();
+});
+
+test('evolution stages open in the same detail sheet', () => {
+  render(<Main/>);
+  fireEvent.click(screen.getByRole('button', { name: 'View Bulbasaur details' }));
+  const dialog = screen.getByRole('dialog', { name: 'Bulbasaur' });
+  fireEvent.click(within(dialog).getByRole('button', { name: /ivysaur level 16/i }));
+  expect(screen.getByRole('dialog', { name: 'Ivysaur' })).toBeInTheDocument();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('slash focuses search', () => {
+  render(<Main/>);
+  fireEvent.keyDown(document, { key: '/' });
+  expect(screen.getByRole('textbox', { name: /search pokémon/i })).toHaveFocus();
+});
