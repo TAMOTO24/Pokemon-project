@@ -69,3 +69,45 @@
   .poke-card:hover { transform: none; }
   .poke-card:hover .card-stage img { transform: translate(-50%,-50%); }
 }
+@media (max-width: 540px) {
+  .modal-backdrop { display: block; padding: 0; }
+  .extended-modal {
+    position: absolute; bottom: 0; width: 100%; height: calc(100dvh - env(safe-area-inset-top));
+    max-height: none; border-radius: 20px 20px 0 0; overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .extended-modal .modal-close {
+    position: fixed; top: calc(env(safe-area-inset-top) + 10px); right: max(12px, env(safe-area-inset-right));
+    width: 42px; height: 42px; border-radius: 13px; z-index: 12;
+  }
+  .detail-visual { padding: 12px 14px 10px; }
+  .detail-visual .detail-art { min-height: 185px; height: 185px; }
+  .detail-visual .detail-art img { width: 85%; height: 90%; max-height: 165px; }
+  .detail-visual .view-picker { width: 100%; grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .detail-visual .view-picker button { min-height: 44px; font-size: 9px; }
+  .detail-summary { padding: 16px 15px; }
+  .detail-summary h2 { font-size: 32px; }
+  .detail-description { font-size: 14px; }
+  .detail-favorite { min-height: 42px; }
+  .detail-lower { padding: 15px 14px; }
+  .detail-section-heading { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .detail-hint { display: block; }
+  .evolution-flow { scroll-snap-type: x proximity; padding: 3px 2px 9px; }
+  .evolution-stage { min-width: 145px; scroll-snap-align: start; }
+  .evolution-node { min-height: 52px; }
+  .detail-columns { gap: 9px; }
+  .detail-panel { padding: 12px; }
+  .move-list { grid-template-columns: 1fr; max-height: 220px; }
+  .move-controls input, .move-controls select { font-size: 16px; min-height: 40px; }
+  .pin-controls button { min-height: 36px; padding: 5px 10px; }
+}
+@media (max-width: 360px) {
+  .header-inner, .page-shell, .site-footer { margin-left: max(10px, env(safe-area-inset-left)); margin-right: max(10px, env(safe-area-inset-right)); }
+  .brand-name { font-size: 18px; }
+  .main-nav button { padding: 6px; }
+  .hero-copy { padding-left: 13px; padding-right: 13px; }
+  .hero h1 { font-size: 27px; }
+  .card-grid { gap: 7px; }
+  .card-info { padding: 9px 7px; }
+  .card-info h3 { font-size: 15px; }
+}
