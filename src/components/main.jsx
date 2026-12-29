@@ -35,6 +35,7 @@ function Card({ item, favorite, onFavorite, onOpen, initialView }) {
         <div className="chip-row">{item.types.map(t => <TypeChip key={t} type={t}/>)}</div>
       </div>
     </button>
+    <div className="card-actions">
     <button className={`card-pin-button ${imageView === 'pin' ? 'pin-active' : ''}`}
       onClick={() => setImageView(imageView === 'pin' ? 'artwork' : 'pin')} aria-pressed={imageView === 'pin'}
       aria-label={`Toggle ${title(item.name)} enamel pin`} title="Toggle enamel pin"><Pin size={15}/></button>
@@ -43,6 +44,7 @@ function Card({ item, favorite, onFavorite, onOpen, initialView }) {
       aria-label={`${favorite ? 'Remove' : 'Add'} ${title(item.name)} ${favorite ? 'from' : 'to'} favorites`} aria-pressed={favorite}>
       <Heart size={17} fill={favorite ? 'currentColor' : 'none'}/>
     </button>
+    </div>
   </article>;
 }
 function readFavorites() {
