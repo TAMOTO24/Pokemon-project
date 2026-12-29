@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Box, Film, Heart, Image, Layers2, X } from 'lucide-react';
+import { ArrowRight, Box, Film, Heart, Image, Layers2, Pin, X } from 'lucide-react';
 import { art, number, palette, title, TypeChip } from './pokemon-ui';
+import { EnamelPin } from './enamel-pin';
 import matchups from '../type-matchups.json';
 import extraData from '../pokemon-extra.json';
 
@@ -9,7 +10,8 @@ export const viewModes = [
   { id: 'artwork', label: 'Artwork', icon: Image },
   { id: 'sprite', label: 'Sprite', icon: Layers2 },
   { id: '3d', label: '3D render', icon: Box },
-  { id: 'animated', label: 'Animated', icon: Film }
+  { id: 'animated', label: 'Animated', icon: Film },
+  { id: 'pin', label: 'Enamel pin', icon: Pin }
 ];
 export function PokemonImage({ id, mode = 'artwork', shiny = false, alt = '', loading = 'lazy' }) {
   const [failed, setFailed] = useState('');
@@ -25,9 +27,9 @@ export function PokemonImage({ id, mode = 'artwork', shiny = false, alt = '', lo
     className={`pokemon-image image-${fallback ? 'artwork' : mode}`}
     onError={e => { if (!fallback) setFailed(key); else e.currentTarget.style.visibility = 'hidden'; }}/>;
 }
-export function ViewPicker({ value, onChange }) {
+export function ViewPicker({ value, onChange, includePin = false }) {
   return <div className="view-picker" role="group" aria-label="Image view">
-    {viewModes.map(({ id, label, icon: Icon }) => <button key={id} className={value === id ? 'view-active' : ''}
+    {viewModes.filter(v => includePin || v.id !== 'pin').map(({ id, label, icon: Icon }) => <button key={id} className={value === id ? 'view-active' : ''}
       aria-pressed={value === id} onClick={() => onChange(id)}><Icon size={15}/><span>{label}</span></button>)}
   </div>;
 }
@@ -127,6 +129,7 @@ function Matchups({ types }) {
 export function Details({ item, catalog, pokemonById, onSelect, initialView, favorite, onFavorite, onClose }) {
   const [imageView, setImageView] = useState(initialView);
   const [shiny, setShiny] = useState(false);
+  const [flatPin, setFlatPin] = useState(false);
   const [moveMethod, setMoveMethod] = useState('level-up');
   const [moveSearch, setMoveSearch] = useState('');
   const extra = extraData.extra[item.id] || {};
@@ -171,9 +174,16 @@ export function Details({ item, catalog, pokemonById, onSelect, initialView, fav
       <button className="modal-close" ref={closeRef} onClick={onClose} aria-label="Close details"><X size={20}/></button>
       <div className="detail-top">
         <div className="detail-visual">
-          <div className="detail-art"><span className="detail-ring"/><PokemonImage id={item.id} mode={imageView} shiny={shiny} alt={title(item.name)} loading="eager"/></div>
-          <ViewPicker value={imageView} onChange={setImageView}/>
-          <label className="shiny-toggle"><input type="checkbox" checked={shiny} onChange={e => setShiny(e.target.checked)}/> Shiny colors</label>
+          <div className="detail-art"><span className="detail-ring"/>
+            {imageView === 'pin' ? <EnamelPin item={item} interactive flat={flatPin}/> :
+              <PokemonImage id={item.id} mode={imageView} shiny={shiny} alt={title(item.name)} loading="eager"/>}
+          </div>
+          <ViewPicker value={imageView} onChange={setImageView} includePin/>
+          {imageView === 'pin' ? <div className="pin-controls">
+            <button aria-pressed={!flatPin} onClick={() => setFlatPin(false)}>3D pin</button>
+            <button aria-pressed={flatPin} onClick={() => setFlatPin(true)}>Flat</button>
+            {!flatPin && <span>Drag to rotate</span>}
+          </div> : <label className="shiny-toggle"><input type="checkbox" checked={shiny} onChange={e => setShiny(e.target.checked)}/> Shiny colors</label>}
         </div>
         <div className="detail-summary">
           <span className="detail-id">{number(item.id)} · National Pokédex</span>

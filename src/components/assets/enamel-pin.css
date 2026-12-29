@@ -2,3 +2,14 @@
 .enamel-pin > span { max-width: 100%; }
 .pin-preview { pointer-events: none; }
 .pin-interactive { width: min(75%,210px); }
+.card-stage .enamel-pin { position: absolute; inset: 6% 15%; width: 70%; height: 88%; }
+.card-stage .enamel-pin > span { width: auto !important; height: 100%; }
+.detail-art .enamel-pin { position: relative; z-index: 1; }
+.card-pin-button { position: absolute; z-index: 3; right: 12px; top: 87px; width: 32px; height: 30px; padding: 0; display: grid; place-items: center; border: 1px solid #ffffffa0; border-radius: 10px; background: #ffffffa8; color: #6f6685; }
+.card-pin-button:hover, .card-pin-button.pin-active { background: #fff3cd; color: #875b14; }
+.pin-controls { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11px; color: #665774; }
+.pin-controls button { border: 1px solid #d9cce8; border-radius: 7px; padding: 4px 8px; background: #ffffffa8; color: #655478; }
+.pin-controls button[aria-pressed="true"] { background: #7550ce; color: white; border-color: #7550ce; }
+@media (max-width: 680px) {
+  .card-pin-button { top: 68px; right: 6px; width: 27px; height: 25px; border-radius: 8px; }
+}

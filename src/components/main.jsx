@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, CircleDot, Heart, Layers2, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, CircleDot, Heart, Layers2, Pin, Search, X } from 'lucide-react';
 import { typeInfo, art, number, title, palette, Ball, TypeChip } from './pokemon-ui';
 import { Details, PokemonImage, ViewPicker, viewModes } from './pokemon-details';
 import catalog from '../species.json';
+import { EnamelPin } from './enamel-pin';
 import pokemon from '../pokemon.json';
 import './assets/pokedex.css';
 
@@ -25,7 +26,8 @@ function Card({ item, favorite, onFavorite, onOpen, initialView }) {
       <div className="card-stage">
         <span className="card-number">{number(item.id)}</span>
         <span className="stage-ring" aria-hidden="true"/>
-        <PokemonImage id={item.id} mode={imageView} alt="" loading={item.id <= 8 ? 'eager' : 'lazy'}/>
+        {imageView === 'pin' ? <EnamelPin item={item}/> :
+          <PokemonImage id={item.id} mode={imageView} alt="" loading={item.id <= 8 ? 'eager' : 'lazy'}/>}
         {imageView !== 'artwork' && <span className="image-mode-badge">{viewModes.find(v => v.id === imageView)?.label}</span>}
       </div>
       <div className="card-info">
@@ -33,6 +35,9 @@ function Card({ item, favorite, onFavorite, onOpen, initialView }) {
         <div className="chip-row">{item.types.map(t => <TypeChip key={t} type={t}/>)}</div>
       </div>
     </button>
+    <button className={`card-pin-button ${imageView === 'pin' ? 'pin-active' : ''}`}
+      onClick={() => setImageView(imageView === 'pin' ? 'artwork' : 'pin')} aria-pressed={imageView === 'pin'}
+      aria-label={`Toggle ${title(item.name)} enamel pin`} title="Toggle enamel pin"><Pin size={15}/></button>
     <button className="card-view-button" onClick={() => setCardView()} aria-label={`Change ${title(item.name)} image to ${nextView.label}`} title={`Switch to ${nextView.label}`}><Layers2 size={16}/></button>
     <button className={`favorite-button ${favorite ? 'favorited' : ''}`} onClick={onFavorite}
       aria-label={`${favorite ? 'Remove' : 'Add'} ${title(item.name)} ${favorite ? 'from' : 'to'} favorites`} aria-pressed={favorite}>
