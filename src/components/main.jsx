@@ -1,218 +1,159 @@
-import React, { useEffect, useState } from "react";
-import styles from './assets/pokeTable.module.css';
-import ReactPaginate from "react-paginate";
-import NextButton from './common/nextButton';
-import PrevButton from './common/prevButon';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, CircleDot, Heart, Layers2, Search, X } from 'lucide-react';
+import { typeInfo, art, number, title, palette, Ball, TypeChip } from './pokemon-ui';
+import { Details, PokemonImage, ViewPicker, viewModes } from './pokemon-details';
+import catalog from '../species.json';
+import pokemon from '../pokemon.json';
+import './assets/pokedex.css';
 
-const typeColors = {
-  normal: '#A8A878',
-  fire: '#F08030',
-  water: '#6890F0',
-  grass: '#78C850',
-  electric: '#F8D030',
-  ice: '#98D8D8',
-  fighting: '#C03028',
-  poison: '#A040A0',
-  ground: '#E0C068',
-  flying: '#A890F0'
-};
+const primaryTypes = ['fire', 'water', 'grass', 'electric', 'psychic', 'ghost'];
+const otherTypes = Object.keys(typeInfo).filter(t => !primaryTypes.includes(t));
+const featured = pokemon.find(p => p.id === 94);
+const pokemonById = new Map(pokemon.map(p => [p.id, p]));
 
-const PokemonTable = () => {
-  const [pageCount, setPageCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [pokemonList, setPokemonList] = useState([]);
-  const [selectedPokemon, setSelectedPokemon] = useState(null);
-  const [searchText, setSearchText] = useState('');
-  const [selectedTypes, setSelectedTypes] = useState([]);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const fetchData = async () => {
-    try {
-      const response = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=1000`);
-      const data = await response.json();
-
-      const pokemonData = await Promise.all(data.results.map(async (pokemon) => {
-        const detailedResponse = await fetch(pokemon.url);
-        return await detailedResponse.json();
-      }));
-
-      setPokemonList(pokemonData);
-      setPageCount(Math.ceil(pokemonData.length / itemsPerPage));
-    } catch (error) {
-      console.error(`ERROR: ${error}`);
-    }
-  };
-
-  const handleCardClick = (pokemon) => {
-    if (isModalOpen && selectedPokemon && pokemon.id === selectedPokemon.id) {
-      setIsModalOpen(false);
-      setSelectedPokemon(null);
-    } else {
-      setSelectedPokemon(pokemon);
-      setIsModalOpen(true);
-    }
-  };
-
-  const handlePageChange = ({ selected }) => {
-    setSelectedPokemon(null);
-    setCurrentPage(selected);
-  };
-
-  const handleSearch = (e) => {
-    setSearchText(e.target.value);
-    setSelectedPokemon(null);
-    setCurrentPage(0);
-  };
-
-  const handleTypeFilter = (type) => {
-    if (selectedTypes.includes(type)) {
-      setSelectedTypes(selectedTypes.filter((selectedType) => selectedType !== type));
-    } else {
-      setSelectedTypes([...selectedTypes, type]);
-    }
-    setSelectedPokemon(null);
-    setCurrentPage(0);
-  };
-
-  const handleItemsPerPageChange = (newItemsPerPage) => {
-    setItemsPerPage(newItemsPerPage);
-    setPageCount(Math.ceil(filteredPokemonList.length / newItemsPerPage));
-    setCurrentPage(0);
-  };
-
-  const filteredPokemonList = pokemonList
-    .filter((pokemon) => pokemon.name.toLowerCase().includes(searchText.toLowerCase()))
-    .filter((pokemon) => selectedTypes.length === 0 || pokemon.types.some((type) => selectedTypes.includes(type.type.name)));
-
-  const visiblePokemonList = filteredPokemonList.slice(currentPage * itemsPerPage, (currentPage + 1) * itemsPerPage);
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (isModalOpen && e.target.classList.contains(styles.detailsOverlay)) {
-        setIsModalOpen(false);
-        setSelectedPokemon(null);
-      }
-    };
-  
-    document.addEventListener("click", handleOutsideClick);
-  
-    return () => {
-      document.removeEventListener("click", handleOutsideClick);
-    };
-  }, [isModalOpen]);
-  
-
-  return (
-    <div className={styles.pokemonTableContainer}>
-      <div className={styles.listContainer}>
-        <div className={styles.navigationList}>
-          <label>Items per page: </label>
-          <div>
-            <button
-              className={`${styles.navigationBtn} ${itemsPerPage === 10 && styles.activeButton}`}
-              onClick={() => handleItemsPerPageChange(10)}
-            >10</button>
-            <button
-              className={`${styles.navigationBtn} ${itemsPerPage === 20 && styles.activeButton}`}
-              onClick={() => handleItemsPerPageChange(20)}
-            >20</button>
-            <button
-              className={`${styles.navigationBtn} ${itemsPerPage === 50 && styles.activeButton}`}
-              onClick={() => handleItemsPerPageChange(50)}
-            >50</button>
-          </div>
-        </div><br></br>
-        <div className={styles.searchBlock}>
-          <input
-            type="text"
-            placeholder="Search Pokemon"
-            value={searchText}
-            className={styles.search}
-            onChange={handleSearch}
-          />
-        </div>
-        
-        <div className={styles.searchFilter}>
-          
-          <div className={styles.typeFilter}>
-            {Object.keys(typeColors).map((type) => (
-              <div
-                key={type}
-                className={`${styles.typeTag} ${selectedTypes.includes(type) && styles.selected}`}
-                style={{ backgroundColor: typeColors[type] }}
-                onClick={() => handleTypeFilter(type)}
-              >
-                {type}
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className={styles.pokemonList}>
-          {visiblePokemonList.map((pokemon) => (
-            <div
-              key={pokemon.id}
-              className={`${styles.pokemonCard} ${styles[pokemon.types[0].type.name]}`}
-              onClick={() => handleCardClick(pokemon)}
-            >
-              <img className={styles.pokemonImage} src={pokemon.sprites.front_default} alt={pokemon.name} />
-              <span className={`${styles.pokemonName} ${styles[pokemon.types[0].type.name]}`}>{pokemon.name}</span>
-              {pokemon.types.map((type, index) => (
-                <span
-                  key={index}
-                  className={`${styles.typeName} ${styles[type.type.name]}`}
-                  style={{ color: typeColors[type.type.name] }}
-                >
-                  <span className={styles.upperCase}>{type.type.name}</span><br></br>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div >
-        <ReactPaginate
-          previousLabel={<PrevButton />}
-          nextLabel={<NextButton />}
-          breakLabel={''}
-          pageCount={pageCount}
-          forcePage={currentPage}
-          onPageChange={handlePageChange}
-          activeClassName={styles.activePage}
-          pageClassName={styles.pages}
-          previousClassName={styles.prev}
-          nextClassName={styles.next}
-          style={styles.navigation}
-        />
+function FilterButton({ type, active, onClick }) {
+  const Icon = type === 'all' ? CircleDot : typeInfo[type][2];
+  return <button className={`filter-chip ${active ? 'is-active' : ''}`} style={type === 'all' ? undefined : palette(type)}
+    aria-pressed={active} onClick={onClick}><Icon size={15} strokeWidth={2}/>{type === 'all' ? 'All types' : title(type)}</button>;
+}
+function Card({ item, favorite, onFavorite, onOpen, initialView }) {
+  const [imageView, setImageView] = useState(initialView);
+  const setCardView = () => setImageView(viewModes[(viewModes.findIndex(v => v.id === imageView) + 1) % viewModes.length].id);
+  const nextView = viewModes[(viewModes.findIndex(v => v.id === imageView) + 1) % viewModes.length];
+  return <article className="poke-card" style={palette(item.types[0])}>
+    <button className="card-main" onClick={() => onOpen(imageView)} aria-label={`View ${title(item.name)} details`}>
+      <div className="card-stage">
+        <span className="card-number">{number(item.id)}</span>
+        <span className="stage-ring" aria-hidden="true"/>
+        <PokemonImage id={item.id} mode={imageView} alt="" loading={item.id <= 8 ? 'eager' : 'lazy'}/>
+        {imageView !== 'artwork' && <span className="image-mode-badge">{viewModes.find(v => v.id === imageView)?.label}</span>}
       </div>
-
-      {isModalOpen && selectedPokemon &&(
-        <div className={`${styles.detailsOverlay} ${styles.detailsContainer}`}>
-          <div className={styles.detailsCard}>
-            <span
-              style={{ fontFamily: 'Cursive', textShadow: "2px 2px 4px #000", color: typeColors[selectedPokemon.types[0].type.name], fontWeight: 'bolder', fontSize: '40px' }}>
-              {selectedPokemon.name.toUpperCase()}
-            </span>
-            <img className={styles.pokemonImage} src={selectedPokemon.sprites.other.showdown.front_default} alt={selectedPokemon.name} />
-            <div className={styles.detailsInfo}>
-              <span><span style={{ color: '#a1a1a1' }}>Type:</span> {selectedPokemon.types.map((type) => type.type.name).join(', ')}<br /><br /></span>
-              <span><span style={{ color: '#a1a1a1' }}>Height:</span> {selectedPokemon.height}<br /><br /></span>
-              <span><span style={{ color: '#a1a1a1' }}>Weight:</span> {selectedPokemon.weight}<br /><br /></span>
-              <span><span style={{ color: '#a1a1a1' }}>Base Experience:</span> {selectedPokemon.base_experience}<br /><br /></span>
-              <span><span style={{ color: '#a1a1a1' }}>Abilities:</span> {selectedPokemon.abilities.map((ability) => ability.ability.name).join(', ')}<br /><br /></span>
-              <span>Stats:<br />
-                {selectedPokemon.stats.map((stat) => (
-                  <span><span style={{ color: '#a1a1a1' }}>{stat.stat.name}:</span> {stat.base_stat}<br /></span>
-                ))}
-              </span>
-            </div>
+      <div className="card-info">
+        <h3>{title(item.name)}</h3>
+        <div className="chip-row">{item.types.map(t => <TypeChip key={t} type={t}/>)}</div>
+      </div>
+    </button>
+    <button className="card-view-button" onClick={() => setCardView()} aria-label={`Change ${title(item.name)} image to ${nextView.label}`} title={`Switch to ${nextView.label}`}><Layers2 size={16}/></button>
+    <button className={`favorite-button ${favorite ? 'favorited' : ''}`} onClick={onFavorite}
+      aria-label={`${favorite ? 'Remove' : 'Add'} ${title(item.name)} ${favorite ? 'from' : 'to'} favorites`} aria-pressed={favorite}>
+      <Heart size={17} fill={favorite ? 'currentColor' : 'none'}/>
+    </button>
+  </article>;
+}
+function readFavorites() {
+  try { const saved = JSON.parse(localStorage.getItem('pokedex-favorites') || '[]'); return Array.isArray(saved) ? saved : []; }
+  catch { return []; }
+}
+export default function Main() {
+  const [query, setQuery] = useState('');
+  const [types, setTypes] = useState([]);
+  const [moreTypes, setMoreTypes] = useState(false);
+  const [favorites, setFavorites] = useState(readFavorites);
+  const [view, setView] = useState('explore');
+  const [selected, setSelected] = useState(null);
+  const [page, setPage] = useState(0);
+  const [perPage, setPerPage] = useState(8);
+  const [imageView, setImageView] = useState('artwork');
+  const [detailView, setDetailView] = useState('artwork');
+  const [includeEvolutions, setIncludeEvolutions] = useState(false);
+  const sectionRef = useRef(null);
+  const closeDetails = React.useCallback(() => setSelected(null), []);
+  useEffect(() => { try { localStorage.setItem('pokedex-favorites', JSON.stringify(favorites)); } catch {} }, [favorites]);
+  const toggleFavorite = id => setFavorites(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]);
+  const changeView = v => { setView(v); setPage(0); setQuery(''); setTypes([]); };
+  const toggleType = type => {
+    setTypes(old => type === 'all' ? [] : old.includes(type) ? old.filter(t => t !== type) : [...old, type]);
+    setPage(0);
+  };
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase().replace(/^#/, '');
+    return pokemon.filter(p => (view !== 'favorites' || favorites.includes(p.id)) &&
+      (view === 'favorites' || includeEvolutions || !catalog.species[p.id]?.evolutionFrom) &&
+      (!q || p.name.includes(q.replace(/ /g, '-')) || String(p.id).padStart(4, '0').includes(q)) &&
+      (!types.length || p.types.some(t => types.includes(t))));
+  }, [query, types, view, favorites, includeEvolutions]);
+  const pageCount = Math.ceil(filtered.length / perPage);
+  const safePage = Math.min(page, Math.max(0, pageCount - 1));
+  const visible = filtered.slice(safePage * perPage, (safePage + 1) * perPage);
+  const goPage = p => { setPage(p); sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const pages = Array.from({ length: pageCount }, (_, i) => i).filter(i => i === 0 || i === pageCount - 1 || Math.abs(i - safePage) <= 1);
+  return <>
+    <header className="site-header">
+      <div className="header-inner">
+        <button className="brand" onClick={() => changeView('explore')} aria-label="Pokédex home">
+          <span className="brand-mark"><Ball/></span><span className="brand-name">Poké<span>dex</span><small>FIELD GUIDE</small></span>
+        </button>
+        <nav className="main-nav" aria-label="Main navigation">
+          <button className={view === 'explore' ? 'nav-active' : ''} onClick={() => changeView('explore')}>Explore</button>
+          <button className={view === 'favorites' ? 'nav-active' : ''} onClick={() => changeView('favorites')}>
+            <Heart size={16}/> Favorites{favorites.length > 0 && <span className="nav-count">{favorites.length}</span>}
+          </button>
+        </nav>
+        <div className="header-label"><span/> National Pokédex</div>
+      </div>
+    </header>
+    <main className="page-shell">
+      <section className="hero" aria-label="Featured Pokémon">
+        <div className="hero-orbits" aria-hidden="true"><i/><i/><i/><i/></div>
+        <span className="hero-star star-one" aria-hidden="true">✦</span><span className="hero-star star-two" aria-hidden="true">✧</span>
+        <span className="hero-star star-three" aria-hidden="true">✦</span>
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="pulse-dot"/> THE NATIONAL COLLECTION</div>
+          <h1>Explore the Pokémon world<span>.</span></h1>
+          <p>Discover, search and collect your favorite Pokémon in one beautifully organized Pokédex.</p>
+          <button className="chromatic-button" onClick={() => { setDetailView(imageView); setSelected(featured); }}>Meet Gengar <ArrowRight size={17}/></button>
+        </div>
+        <div className="hero-art" aria-hidden="true"><div className="hero-halo"/><img src={art(94)} alt=""/></div>
+        <div className="featured-label"><span>FEATURED POKÉMON</span><strong>Gengar <b>#0094</b></strong></div>
+      </section>
+      <section className="explorer" ref={sectionRef}>
+        <div className="section-heading">
+          <div><div className="section-kicker"><span className="kicker-line"/> COLLECTION</div>
+            <h2>{view === 'favorites' ? 'Your favorites' : 'Pokémon explorer'} <span className="count-pill">{filtered.length.toLocaleString()}</span></h2>
+          </div>
+          <label className="search-box"><Search size={19}/><input placeholder="Search name or number..." value={query}
+            onChange={e => { setQuery(e.target.value); setPage(0); }} aria-label="Search Pokémon by name or number"/>
+            {query && <button onClick={() => { setQuery(''); setPage(0); }} aria-label="Clear search"><X size={16}/></button>}
+          </label>
+        </div>
+        <div className="filters">
+          <div className="filter-label">Filter by type</div>
+          <div className="filter-list">
+            <FilterButton type="all" active={!types.length} onClick={() => toggleType('all')}/>
+            {[...primaryTypes, ...(moreTypes ? otherTypes : [])].map(t => <FilterButton key={t} type={t} active={types.includes(t)} onClick={() => toggleType(t)}/>)}
+            <button className="more-button" aria-expanded={moreTypes} onClick={() => setMoreTypes(!moreTypes)}>
+              {moreTypes ? 'Less' : 'More types'} <ArrowDown size={14} className={moreTypes ? 'rotate' : ''}/>
+            </button>
           </div>
         </div>
-      )}
-    </div>
-  );
-};
-
-export default PokemonTable;
+        <div className="catalog-toolbar">
+          {view === 'explore' && <label className="evolution-toggle"><input type="checkbox" checked={includeEvolutions}
+            onChange={e => { setIncludeEvolutions(e.target.checked); setPage(0); }}/> Include evolved forms</label>}
+          <ViewPicker value={imageView} onChange={setImageView}/>
+        </div>
+        {visible.length ? <div className="card-grid">{visible.map(p => <Card key={`${p.id}-${imageView}`} item={p} initialView={imageView}
+          favorite={favorites.includes(p.id)} onFavorite={() => toggleFavorite(p.id)} onOpen={mode => { setDetailView(mode); setSelected(p); }}/>)}</div> :
+          <div className="empty-state"><Search size={30}/><h3>No Pokémon found</h3>
+            <p>{view === 'favorites' && !favorites.length ? 'Save Pokémon with the heart button to build your collection.' : 'Try another search, clear filters, or include evolved forms.'}</p>
+            {!includeEvolutions && view === 'explore' && <button onClick={() => { setIncludeEvolutions(true); setPage(0); }}>Include evolved forms</button>}
+            <button onClick={() => { changeView('explore'); }}>Explore all Pokémon <ArrowRight size={15}/></button>
+          </div>}
+        {pageCount > 0 && <div className="pagination">
+          <span>Showing {safePage * perPage + 1}–{Math.min((safePage + 1) * perPage, filtered.length)} of {filtered.length.toLocaleString()}</span>
+          <div className="page-buttons">
+            <button disabled={safePage === 0} onClick={() => goPage(safePage - 1)} aria-label="Previous page"><ArrowLeft size={16}/></button>
+            {pages.map((p, i) => <React.Fragment key={p}>{i > 0 && p - pages[i - 1] > 1 && <span>…</span>}
+              <button className={safePage === p ? 'current-page' : ''} onClick={() => goPage(p)} aria-current={safePage === p ? 'page' : undefined}>{p + 1}</button>
+            </React.Fragment>)}
+            <button disabled={safePage >= pageCount - 1} onClick={() => goPage(safePage + 1)} aria-label="Next page"><ArrowRight size={16}/></button>
+          </div>
+          <label>Per page <select value={perPage} onChange={e => { setPerPage(Number(e.target.value)); setPage(0); }}>
+            {[8, 16, 32, 10, 20, 50].sort((a,b) => a-b).map(n => <option key={n} value={n}>{n}</option>)}
+          </select></label>
+        </div>}
+      </section>
+    </main>
+    <footer className="site-footer"><Ball/> Pokédex Field Guide <span>Data & artwork · PokéAPI</span></footer>
+    {selected && <Details item={selected} catalog={catalog} pokemonById={pokemonById} onSelect={setSelected} initialView={detailView} favorite={favorites.includes(selected.id)} onFavorite={() => toggleFavorite(selected.id)} onClose={closeDetails}/>}
+  </>;
+}
