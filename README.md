@@ -1,70 +1,58 @@
-# Getting Started with Create React App
+# Pokédex Field Guide
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Адаптивный каталог Pokémon на React. В нём можно искать покемонов, изучать эволюции и характеристики, менять вид иллюстрации и собирать избранное.
 
-## Available Scripts
+## Быстрый запуск
 
-In the project directory, you can run:
+Понадобятся Node.js и npm. Проект проверялся с Node.js 24.
 
-### `npm start`
+```bash
+npm ci
+npm start
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Откройте [http://localhost:3000](http://localhost:3000). Если порт занят, Create React App предложит другой. На macOS и Linux можно сразу выбрать порт:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+PORT=3001 npm start
+```
 
-### `npm test`
+## Возможности
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Поиск по имени и номеру, фильтры по типам и постраничный каталог.
+- Начальные формы по умолчанию. Галочка **Include evolved forms** добавляет остальные формы.
+- Подробная карточка с цепочкой эволюций и условиями перехода.
+- Характеристики, способности, слабости, сопротивления, сведения о размножении и изучаемых приёмах.
+- Иллюстрации, пиксельные спрайты, 3D-рендеры, анимации и эмалевые значки ReactDrops.
+- В карточке значок можно поворачивать мышью или пальцем и переключать между 3D и плоским видом.
+- Shiny-окраски для изображений и сохранение избранного в браузере.
+- Мобильная раскладка с прокруткой фильтров и эволюций.
+- Клавиша `/` переводит фокус в поиск. `Esc` закрывает карточку.
 
-### `npm run build`
+## Команды
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+| Команда | Назначение |
+| --- | --- |
+| `npm start` | Запуск для разработки |
+| `npm test -- --watchAll=false --runInBand` | Однократный запуск тестов |
+| `npm run build` | Production-сборка в папку `build/` |
+| `npm run deploy` | Публикация через настроенный `gh-pages` |
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Для публикации проверьте поле `homepage` в `package.json` и доступ к репозиторию GitHub Pages.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Структура
 
-### `npm run eject`
+- `src/components/main.jsx` — каталог, поиск, фильтры и избранное.
+- `src/components/pokemon-details.jsx` — подробности, эволюции и режимы изображений.
+- `src/components/enamel-pin.jsx` и `enamel-badge/` — подключение Enamel Badge.
+- `src/components/assets/` — оформление и мобильные стили.
+- `src/*.json` — локальный снимок данных каталога, эволюций и характеристик.
+- `public/artwork/` — локальные иллюстрации первых карточек и Gengar.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Данные и ограничения
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Данные основаны на [PokéAPI](https://pokeapi.co/) и включают 1000 записей. Каталог и сведения о покемонах доступны локально. Часть изображений, включая 3D-рендеры и анимации, загружается из [PokéAPI Sprites](https://github.com/PokeAPI/sprites), поэтому для них нужен интернет. При отсутствии варианта отображается обычная иллюстрация, если она доступна.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Режим 3D render показывает готовый рендер Pokémon HOME. Интерактивное вращение доступно в режиме Enamel pin. Список приёмов относится к последней доступной группе версий для конкретного покемона.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+[Enamel Badge](https://reactdrops.dev/components/logo/enamel-badge) используется по [лицензии ReactDrops](https://reactdrops.dev/license.txt). Уведомления о лицензии сохранены в исходниках компонента. Права на Pokémon и соответствующие изображения принадлежат их правообладателям.
