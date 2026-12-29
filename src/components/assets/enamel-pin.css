@@ -1,0 +1,4 @@
+.enamel-pin { display: grid; place-items: center; position: relative; width: 100%; }
+.enamel-pin > span { max-width: 100%; }
+.pin-preview { pointer-events: none; }
+.pin-interactive { width: min(75%,210px); }
