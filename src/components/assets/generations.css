@@ -31,3 +31,9 @@
   .family-forms button { flex-basis: 34px; }
   .family-arrow { width: 9px; }
 }
+.generation-select { display: inline-flex; align-items: center; gap: 7px; color: #625873; font-size: 13px; font-weight: 650; }
+.generation-select select { border: 1px solid #ded6eb; border-radius: 9px; padding: 7px 9px; background: #fff; color: #55436f; font-weight: 650; }
+@media (max-width: 540px) {
+  .generation-select { justify-content: space-between; }
+  .generation-select select { min-height: 42px; font-size: 16px; }
+}
