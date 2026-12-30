@@ -67,14 +67,13 @@
 .more-button { background: transparent; border-color: transparent; color: #7454b4; }
 .rotate { transform: rotate(180deg); }
 .card-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 17px; }
-.poke-card { position: relative; min-width: 0; overflow: hidden; background: white; border: 1px solid #e5e1ee; border-radius: 19px; box-shadow: 0 3px 10px #2f21400a; transition: transform .22s, box-shadow .22s, border-color .22s; }
-.poke-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb,var(--type-color) 35%,#e5e1ee); box-shadow: 0 10px 24px color-mix(in srgb,var(--type-color) 17%,transparent); }
+.poke-card { position: relative; min-width: 0; overflow: hidden; background: white; border: 1px solid #e5e1ee; border-radius: 19px; box-shadow: 0 3px 10px #2f21400a; transition: box-shadow .22s, border-color .22s; }
+.poke-card:hover, .poke-card:focus-within { border-color: color-mix(in srgb,var(--type-color) 45%,#e5e1ee); box-shadow: 0 6px 18px color-mix(in srgb,var(--type-color) 15%,transparent); }
 .card-main { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; color: inherit; }
 .card-stage { position: relative; height: clamp(155px,16vw,216px); overflow: hidden; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%,#ffffffc4 0%,transparent 58%),linear-gradient(145deg,var(--type-bg),color-mix(in srgb,var(--type-bg) 78%,var(--type-color))); }
 .card-stage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg,#ffffff45,transparent 45%); pointer-events: none; }
 .stage-ring, .detail-ring { position: absolute; width: 58%; aspect-ratio: 1; border: 1px solid color-mix(in srgb,var(--type-color) 22%,transparent); border-radius: 50%; box-shadow: 0 0 0 13px color-mix(in srgb,var(--type-color) 5%,transparent),0 0 0 27px color-mix(in srgb,var(--type-color) 4%,transparent); }
 .card-stage img { z-index: 1; width: 75%; height: 82%; object-fit: contain; filter: drop-shadow(0 8px 6px #24203825); transition: transform .25s cubic-bezier(.2,.7,.3,1); }
-.poke-card:hover .card-stage img { transform: scale(1.07) translateY(-3px); }
 .card-number { position: absolute; z-index: 2; top: 12px; left: 13px; border-radius: 8px; padding: 5px 8px; color: #514b65; background: #ffffffa8; font-size: 11px; font-weight: 750; letter-spacing: .5px; }
 .favorite-button { position: absolute; z-index: 3; right: 12px; top: 11px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid #ffffffa0; border-radius: 10px; color: #6f6685; background: #ffffffa8; transition: color .2s, background .2s, transform .2s; }
 .favorite-button:hover { transform: scale(1.08); color: #bc3c78; background: white; }
@@ -185,7 +184,6 @@
   height: 80%;
   transform: translate(-50%,-50%);
 }
-.poke-card:hover .card-stage img { transform: translate(-50%,-52%) scale(1.05); }
 @media (min-width: 541px) and (max-width: 680px) {
   .card-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .hero-copy { width: 60%; }

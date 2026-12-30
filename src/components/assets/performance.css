@@ -48,7 +48,7 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   [data-performance="full"] .poke-card:hover .card-stage .pokemon-image {
-    transform: translateY(-5px) scale(1.045) rotate(-2deg);
+    transform: translate(-50%,-50%) scale(1.035);
   }
 }
 [data-reduced-motion="true"] *, [data-reduced-motion="true"] *::before,
