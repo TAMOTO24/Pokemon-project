@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Box, Film, Heart, Image, Layers2, Pin, X } from 'lucide-react';
+import { ArrowRight, Heart, X } from 'lucide-react';
 import { art, number, palette, title, TypeChip } from './pokemon-ui';
 import { EnamelPin } from './enamel-pin';
+import { PokemonImage, ViewPicker } from './pokemon-views';
+import { AnimatedBackdrop } from './animated-backdrop';
 import FadeImage from './fade-image';
 import EvolutionItem from './evolution-item';
 import { BattleReadout, PixelPokemon } from './battle-snapshot';
@@ -9,34 +11,6 @@ import { EncounterDetails, MoveDetails } from './extra-details';
 import matchups from '../type-matchups.json';
 import extraData from '../pokemon-extra.json';
 
-const spriteRoot = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
-export const viewModes = [
-  { id: 'artwork', label: 'Artwork', icon: Image },
-  { id: 'sprite', label: 'Sprite', icon: Layers2 },
-  { id: '3d', label: '3D render', icon: Box },
-  { id: 'animated', label: 'Animated', icon: Film },
-  { id: 'pin', label: 'Enamel pin', icon: Pin }
-];
-export function PokemonImage({ id, mode = 'artwork', shiny = false, alt = '', loading = 'lazy' }) {
-  const [failed, setFailed] = useState('');
-  const key = `${id}-${mode}-${shiny}`;
-  const sources = {
-    artwork: shiny ? `${spriteRoot}/other/official-artwork/shiny/${id}.png` : art(id),
-    sprite: `${spriteRoot}/${shiny ? 'shiny/' : ''}${id}.png`,
-    '3d': `${spriteRoot}/other/home/${shiny ? 'shiny/' : ''}${id}.png`,
-    animated: `${spriteRoot}/other/showdown/${shiny ? 'shiny/' : ''}${id}.gif`
-  };
-  const fallback = failed === key;
-  return <FadeImage key={key} src={fallback ? sources.artwork : sources[mode] || art(id)} alt={alt} loading={loading}
-    className={`pokemon-image image-${fallback ? 'artwork' : mode}`}
-    onError={e => { if (!fallback) setFailed(key); else e.currentTarget.style.visibility = 'hidden'; }}/>;
-}
-export function ViewPicker({ value, onChange, includePin = false }) {
-  return <div className="view-picker" role="group" aria-label="Image view">
-    {viewModes.filter(v => includePin || v.id !== 'pin').map(({ id, label, icon: Icon }) => <button key={id} className={value === id ? 'view-active' : ''}
-      aria-pressed={value === id} onClick={() => onChange(id)}><Icon size={15}/><span>{label}</span></button>)}
-  </div>;
-}
 const nice = value => value ? title(String(value)) : '—';
 function conditionText(d) {
   if (!d) return 'Special evolution';
@@ -206,7 +180,7 @@ export function Details({ item, catalog, pokemonById, onSelect, initialView, fav
     ['Egg cycles', s.eggCycles], ['Gender ratio', gender],
     ['Classification', s.mythical ? 'Mythical' : s.legendary ? 'Legendary' : s.baby ? 'Baby' : 'Standard']
   ];
-  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+  return <AnimatedBackdrop onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
     <section ref={modalRef} className="detail-modal extended-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" style={palette(item.types[0])}>
       <button className="modal-close" ref={closeRef} onClick={onClose} aria-label="Close details"><X size={20}/></button>
       <div className="detail-top">
@@ -277,5 +251,5 @@ export function Details({ item, catalog, pokemonById, onSelect, initialView, fav
         </details>}
       </div>
     </section>
-  </div>;
+  </AnimatedBackdrop>;
 }

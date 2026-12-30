@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleDot, Heart, Layers2, Map as MapIcon, Pin, Search, X } from 'lucide-react';
 import { typeInfo, art, number, title, palette, Ball, TypeChip } from './pokemon-ui';
-import { Details, PokemonImage, ViewPicker, viewModes } from './pokemon-details';
+import { PokemonImage, ViewPicker, viewModes } from './pokemon-views';
+import { PerformanceControl, PerformanceProvider, usePerformance } from './performance-mode';
 import catalog from '../species.json';
-import { EnamelPin } from './enamel-pin';
 import FadeImage from './fade-image';
 import { CardInsights, PixelPokemon } from './battle-snapshot';
-import WorldMap from './world-map';
 import GenerationShowcase, { generations } from './generation-showcase';
 import pokemon from '../pokemon.json';
 import './assets/pokedex.css';
 
+const Details = React.lazy(() => import('./pokemon-details').then(module => ({ default: module.Details })));
+const EnamelPin = React.lazy(() => import('./enamel-pin').then(module => ({ default: module.EnamelPin })));
+const WorldMap = React.lazy(() => import('./world-map'));
 const primaryTypes = ['fire', 'water', 'grass', 'electric', 'psychic', 'ghost'];
 const otherTypes = Object.keys(typeInfo).filter(t => !primaryTypes.includes(t));
 const featured = pokemon.find(p => p.id === 94);
@@ -22,6 +24,7 @@ function FilterButton({ type, active, onClick }) {
     aria-pressed={active} onClick={onClick}><Icon size={15} strokeWidth={2}/>{type === 'all' ? 'All types' : title(type)}</button>;
 }
 function Card({ item, favorite, onFavorite, onOpen, initialView }) {
+  const { lightweight } = usePerformance();
   const [imageView, setImageView] = useState(initialView);
   const setCardView = () => setImageView(viewModes[(viewModes.findIndex(v => v.id === imageView) + 1) % viewModes.length].id);
   const nextView = viewModes[(viewModes.findIndex(v => v.id === imageView) + 1) % viewModes.length];
@@ -30,10 +33,12 @@ function Card({ item, favorite, onFavorite, onOpen, initialView }) {
       <div className="card-stage">
         <span className="card-number">{number(item.id)}</span>
         <span className="stage-ring" aria-hidden="true"/>
-        {imageView === 'pin' ? <EnamelPin item={item}/> :
-          <PokemonImage id={item.id} mode={imageView} alt="" loading={item.id <= 8 ? 'eager' : 'lazy'}/>}
+        {imageView === 'pin' ? lightweight ? <div className="enamel-pin static-pin">
+          <img src={art(item.id)} alt="" loading="lazy" decoding="async"/>
+        </div> : <React.Suspense fallback={<PokemonImage id={item.id}/>}><EnamelPin item={item}/></React.Suspense> :
+          <PokemonImage id={item.id} mode={imageView} alt="" loading={item.id <= 2 ? 'eager' : 'lazy'}/>}
         <PixelPokemon id={item.id} className="card-pixel-sprite"/>
-        {imageView !== 'artwork' && <span className="image-mode-badge">{viewModes.find(v => v.id === imageView)?.label}</span>}
+        {imageView !== 'artwork' && <span className="image-mode-badge">{lightweight && imageView === 'animated' ? 'Static sprite' : viewModes.find(v => v.id === imageView)?.label}</span>}
       </div>
       <div className="card-info">
         <h3>{title(item.name)}</h3>
@@ -57,7 +62,8 @@ function readFavorites() {
   try { const saved = JSON.parse(localStorage.getItem('pokedex-favorites') || '[]'); return Array.isArray(saved) ? saved : []; }
   catch { return []; }
 }
-export default function Main() {
+function Explorer() {
+  const { scrollBehavior, lightweight } = usePerformance();
   const [query, setQuery] = useState('');
   const [types, setTypes] = useState([]);
   const [moreTypes, setMoreTypes] = useState(false);
@@ -78,8 +84,8 @@ export default function Main() {
   const closeDetails = React.useCallback(() => setSelected(null), []);
   useEffect(() => { try { localStorage.setItem('pokedex-favorites', JSON.stringify(favorites)); } catch {} }, [favorites]);
   useEffect(() => {
-    if (mapOpen) mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [mapOpen]);
+    if (mapOpen) mapRef.current?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+  }, [mapOpen, scrollBehavior]);
   useEffect(() => {
     const handleShortcut = event => {
       const target = event.target;
@@ -111,10 +117,11 @@ export default function Main() {
       (!q || p.name.includes(q.replace(/ /g, '-')) || String(p.id).padStart(4, '0').includes(q)) &&
       (!types.length || p.types.some(t => types.includes(t))));
   }, [query, types, view, favorites, includeEvolutions, generationFilter]);
-  const pageCount = Math.ceil(filtered.length / perPage);
+  const pageSize = lightweight ? Math.min(perPage, 16) : perPage;
+  const pageCount = Math.ceil(filtered.length / pageSize);
   const safePage = Math.min(page, Math.max(0, pageCount - 1));
-  const visible = filtered.slice(safePage * perPage, (safePage + 1) * perPage);
-  const goPage = p => { setPage(p); sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const visible = filtered.slice(safePage * pageSize, (safePage + 1) * pageSize);
+  const goPage = p => { setPage(p); sectionRef.current?.scrollIntoView({ behavior: scrollBehavior, block: 'start' }); };
   const pages = Array.from({ length: pageCount }, (_, i) => i).filter(i => i === 0 || i === pageCount - 1 || Math.abs(i - safePage) <= 1);
   return <>
     <header className="site-header">
@@ -129,7 +136,7 @@ export default function Main() {
           </button>
           <button className={mapOpen ? 'nav-active' : ''} onClick={() => setMapOpen(!mapOpen)} aria-expanded={mapOpen}><MapIcon size={16}/> Map</button>
         </nav>
-        <div className="header-label"><span/> National Pokédex</div>
+        <div className="header-tools"><PerformanceControl/><div className="header-label"><span/> National Pokédex</div></div>
       </div>
     </header>
     <main className="page-shell">
@@ -146,10 +153,10 @@ export default function Main() {
         <div className="hero-art" aria-hidden="true"><div className="hero-halo"/><FadeImage src={art(94)} alt="" loading="eager"/></div>
         <div className="featured-label"><span>FEATURED POKÉMON</span><strong>Gengar <b>#0094</b></strong></div>
       </section>
-      {mapOpen && <div ref={mapRef}><WorldMap onClose={() => setMapOpen(false)} onPokemon={id => {
+      {mapOpen && <div ref={mapRef}><React.Suspense fallback={<p role="status">Loading world map…</p>}><WorldMap onClose={() => setMapOpen(false)} onPokemon={id => {
         const p = pokemonById.get(id);
         if (p) { setDetailView('artwork'); setSelected(p); }
-      }}/></div>}
+      }}/></React.Suspense></div>}
       <GenerationShowcase generation={showcaseGeneration} onGenerationChange={changeGeneration} onSelect={p => { setDetailView('artwork'); setSelected(p); }}/>
       <section className="explorer" ref={sectionRef}>
         <div className="section-heading">
@@ -194,7 +201,7 @@ export default function Main() {
             <button onClick={() => { changeView('explore'); }}>Explore all Pokémon <ArrowRight size={15}/></button>
           </div>}
         {pageCount > 0 && <div className="pagination">
-          <span>Showing {safePage * perPage + 1}–{Math.min((safePage + 1) * perPage, filtered.length)} of {filtered.length.toLocaleString()}</span>
+          <span>Showing {safePage * pageSize + 1}–{Math.min((safePage + 1) * pageSize, filtered.length)} of {filtered.length.toLocaleString()}</span>
           <div className="page-buttons">
             <button disabled={safePage === 0} onClick={() => goPage(safePage - 1)} aria-label="Previous page"><ArrowLeft size={16}/></button>
             {pages.map((p, i) => <React.Fragment key={p}>{i > 0 && p - pages[i - 1] > 1 && <span>…</span>}
@@ -202,17 +209,19 @@ export default function Main() {
             </React.Fragment>)}
             <button disabled={safePage >= pageCount - 1} onClick={() => goPage(safePage + 1)} aria-label="Next page"><ArrowRight size={16}/></button>
           </div>
-          <label>Per page <select value={perPage} onChange={e => { setPerPage(Number(e.target.value)); setPage(0); }}>
-            {[8, 16, 32, 10, 20, 50].sort((a,b) => a-b).map(n => <option key={n} value={n}>{n}</option>)}
+          <label>Per page <select value={pageSize} onChange={e => { setPerPage(Number(e.target.value)); setPage(0); }}>
+            {[8, 16, 32, 10, 20, 50].filter(n => !lightweight || n <= 16).sort((a,b) => a-b).map(n => <option key={n} value={n}>{n}</option>)}
           </select></label>
         </div>}
       </section>
     </main>
     <footer className="site-footer"><Ball/> Pokédex Field Guide <a className="author-link" href="https://github.com/TAMOTO24" target="_blank" rel="noreferrer">Author · TAMOTO · GitHub ↗</a><span>Data & artwork · PokéAPI</span>
-      <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
+      <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior })}>
         <ArrowUp size={15}/> Back to top
       </button>
     </footer>
-    {selected && <Details item={selected} catalog={catalog} pokemonById={pokemonById} onSelect={setSelected} initialView={detailView} favorite={favorites.includes(selected.id)} onFavorite={() => toggleFavorite(selected.id)} onClose={closeDetails}/>}
+    {selected && <React.Suspense fallback={<div className="modal-backdrop" role="status"><div className="loading-dialog">Loading Pokémon details… <button onClick={closeDetails}>Close</button></div></div>}><Details item={selected} catalog={catalog} pokemonById={pokemonById} onSelect={setSelected} initialView={detailView} favorite={favorites.includes(selected.id)} onFavorite={() => toggleFavorite(selected.id)} onClose={closeDetails}/></React.Suspense>}
   </>;
 }
+
+export default function Main() { return <PerformanceProvider><Explorer/></PerformanceProvider>; }
