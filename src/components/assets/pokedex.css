@@ -277,3 +277,10 @@
 .move-list span { color: #77668b; white-space: nowrap; }
 @media (max-width: 680px) { .move-list { grid-template-columns: 1fr 1fr; } }
 .image-mode-badge { position: absolute; z-index: 2; bottom: 8px; left: 10px; padding: 4px 7px; border-radius: 7px; font-size: 10px; font-weight: 700; color: #514b65; background: #ffffffb8; }
+.evolution-guide { margin-bottom: 15px; }
+.evolution-guide ol { margin: 10px 0 0; padding-left: 22px; }
+.evolution-guide li { padding: 6px 0 8px 3px; color: #504264; font-size: 13px; }
+.evolution-guide li > strong { display: flex; align-items: center; gap: 6px; }
+.guide-method { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+.guide-method img { width: 30px; height: 30px; object-fit: contain; }
+.guide-method small { display: block; color: #796c89; font-size: 11px; margin-top: 2px; }

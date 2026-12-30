@@ -101,6 +101,30 @@ function Evolution({ chain, currentId, onSelect, pokemonById }) {
       </React.Fragment>)}</div>}
   </section>;
 }
+function EvolutionGuide({ chain }) {
+  const steps = [];
+  function visit(parent) {
+    if (!parent) return;
+    parent.next.forEach(child => {
+      steps.push({ from: parent.name, to: child.name, id: child.id, details: child.details });
+      visit(child);
+    });
+  }
+  visit(chain);
+  return <section className="evolution-guide detail-panel">
+    <h3>How to evolve</h3>
+    <p className="detail-muted">General PokéAPI conditions. Availability and methods may vary by game.</p>
+    {steps.length ? <ol>{steps.map(step => <li key={step.id}>
+      <strong>{nice(step.from)} <ArrowRight size={14}/> {nice(step.to)}</strong>
+      {(step.details.length ? step.details : [null]).map((d, i) => <div className="guide-method" key={i}>
+        {(d?.item || d?.held_item) && <FadeImage src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${d.item || d.held_item}.png`} alt="" loading="lazy"/>}
+        <span>{conditionText(d)}
+          <small>{d?.location ? `Location: ${nice(d.location)}` : 'Location not specified in PokéAPI'}</small>
+        </span>
+      </div>)}
+    </li>)}</ol> : <p className="detail-muted">No evolution steps recorded.</p>}
+  </section>;
+}
 function defensiveTypes(types) {
   const groups = { weak: [], resist: [], immune: [] };
   Object.keys(matchups).forEach(attacker => {
@@ -203,6 +227,7 @@ export function Details({ item, catalog, pokemonById, onSelect, initialView, fav
       </div>
       <div className="detail-lower">
         <Evolution chain={catalog.chains[s.chain]} currentId={item.id} onSelect={onSelect} pokemonById={pokemonById}/>
+        <EvolutionGuide chain={catalog.chains[s.chain]}/>
         <div className="detail-columns">
           <section className="detail-panel"><h3>Base stats <span className="stat-total">Total {total}</span></h3>
             <div className="stats">{item.stats.map(stat => <div className="stat" key={stat.name}>
