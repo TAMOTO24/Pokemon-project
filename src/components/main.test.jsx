@@ -3,6 +3,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import Main from './main';
 
 jest.mock('./enamel-pin', () => ({ EnamelPin: () => <span>Enamel preview</span> }));
+jest.mock('./animated-backdrop', () => ({
+  AnimatedBackdrop: ({ children, onMouseDown }) => <div className="modal-backdrop" onMouseDown={onMouseDown}>{children}</div>
+}));
 
 beforeEach(() => localStorage.clear());
 
@@ -23,10 +26,10 @@ test('favorites are saved and shown in the collection', () => {
   expect(screen.getByRole('button', { name: 'View Bulbasaur details' })).toBeInTheDocument();
 });
 
-test('evolution stages open in the same detail sheet', () => {
+test('evolution stages open in the same detail sheet', async () => {
   render(<Main/>);
   fireEvent.click(screen.getByRole('button', { name: 'View Bulbasaur details' }));
-  const dialog = screen.getByRole('dialog', { name: 'Bulbasaur' });
+  const dialog = await screen.findByRole('dialog', { name: 'Bulbasaur' });
   fireEvent.click(within(dialog).getByRole('button', { name: /ivysaur level 16/i }));
   expect(screen.getByRole('dialog', { name: 'Ivysaur' })).toBeInTheDocument();
   fireEvent.keyDown(document, { key: 'Escape' });
@@ -39,13 +42,13 @@ test('slash focuses search', () => {
   expect(screen.getByRole('textbox', { name: /search pokémon/i })).toHaveFocus();
 });
 
-test('generation showcase changes families and opens an evolution', () => {
+test('generation showcase changes families and opens an evolution', async () => {
   render(<Main/>);
   const showcase = screen.getByRole('region', { name: /generation i · kanto/i });
   fireEvent.click(within(showcase).getByRole('button', { name: /ii johto/i }));
   expect(within(showcase).getByRole('heading', { name: /generation ii · johto/i })).toBeInTheDocument();
   fireEvent.click(within(showcase).getByRole('button', { name: 'Open Bayleef from generation showcase' }));
-  expect(screen.getByRole('dialog', { name: 'Bayleef' })).toBeInTheDocument();
+  expect(await screen.findByRole('dialog', { name: 'Bayleef' })).toBeInTheDocument();
 });
 
 test('generation filter updates the catalog and showcase', () => {
