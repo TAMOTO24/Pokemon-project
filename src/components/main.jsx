@@ -205,7 +205,7 @@ export default function Main() {
         </div>}
       </section>
     </main>
-    <footer className="site-footer"><Ball/> Pokédex Field Guide <span>Data & artwork · PokéAPI</span>
+    <footer className="site-footer"><Ball/> Pokédex Field Guide <a className="author-link" href="https://github.com/TAMOTO24" target="_blank" rel="noreferrer">Автор · TAMOTO · GitHub ↗</a><span>Data & artwork · PokéAPI</span>
       <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
         <ArrowUp size={15}/> Back to top
       </button>
