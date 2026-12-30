@@ -3,6 +3,8 @@ import { ArrowRight, Box, Film, Heart, Image, Layers2, Pin, X } from 'lucide-rea
 import { art, number, palette, title, TypeChip } from './pokemon-ui';
 import { EnamelPin } from './enamel-pin';
 import FadeImage from './fade-image';
+import EvolutionItem from './evolution-item';
+import { EncounterDetails, MoveDetails } from './extra-details';
 import matchups from '../type-matchups.json';
 import extraData from '../pokemon-extra.json';
 
@@ -117,10 +119,12 @@ function EvolutionGuide({ chain }) {
     {steps.length ? <ol>{steps.map(step => <li key={step.id}>
       <strong>{nice(step.from)} <ArrowRight size={14}/> {nice(step.to)}</strong>
       {(step.details.length ? step.details : [null]).map((d, i) => <div className="guide-method" key={i}>
-        {(d?.item || d?.held_item) && <FadeImage src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${d.item || d.held_item}.png`} alt="" loading="lazy"/>}
-        <span>{conditionText(d)}
-          <small>{d?.location ? `Location: ${nice(d.location)}` : 'Location not specified in PokéAPI'}</small>
-        </span>
+        <div className="guide-method-content">
+          {(d?.item || d?.held_item) && <EvolutionItem key={d.item || d.held_item} item={d.item || d.held_item}/>}
+          <span>{conditionText(d)}
+            <small>{d?.location ? `Location: ${nice(d.location)}` : 'Location not specified in PokéAPI'}</small>
+          </span>
+        </div>
       </div>)}
     </li>)}</ol> : <p className="detail-muted">No evolution steps recorded.</p>}
   </section>;
@@ -157,12 +161,13 @@ export function Details({ item, catalog, pokemonById, onSelect, initialView, fav
   const [flatPin, setFlatPin] = useState(false);
   const [moveMethod, setMoveMethod] = useState('level-up');
   const [moveSearch, setMoveSearch] = useState('');
+  const [selectedMove, setSelectedMove] = useState(null);
   const extra = extraData.extra[item.id] || {};
   const moves = (extra.moves || []).filter(m => (moveMethod === 'all' || m.method === moveMethod) &&
     m.name.includes(moveSearch.trim().toLowerCase().replace(/ /g, '-')))
     .sort((a,b) => a.level - b.level || a.name.localeCompare(b.name));
   const methods = [...new Set((extra.moves || []).map(m => m.method))].sort();
-  useEffect(() => { setMoveMethod('level-up'); setMoveSearch(''); }, [item.id]);
+  useEffect(() => { setMoveMethod('level-up'); setMoveSearch(''); setSelectedMove(null); }, [item.id]);
   const closeRef = useRef(null);
   const modalRef = useRef(null);
   const s = catalog.species[item.id] || {};
@@ -228,6 +233,7 @@ export function Details({ item, catalog, pokemonById, onSelect, initialView, fav
       <div className="detail-lower">
         <Evolution chain={catalog.chains[s.chain]} currentId={item.id} onSelect={onSelect} pokemonById={pokemonById}/>
         <EvolutionGuide chain={catalog.chains[s.chain]}/>
+        <EncounterDetails key={item.id} pokemonId={item.id}/>
         <div className="detail-columns">
           <section className="detail-panel"><h3>Base stats <span className="stat-total">Total {total}</span></h3>
             <div className="stats">{item.stats.map(stat => <div className="stat" key={stat.name}>
@@ -255,9 +261,11 @@ export function Details({ item, catalog, pokemonById, onSelect, initialView, fav
             </select></label>
             <input aria-label="Search moves" placeholder="Search moves..." value={moveSearch} onChange={e => setMoveSearch(e.target.value)}/>
           </div>
-          <div className="move-list">{moves.length ? moves.map((m,i) => <div key={`${m.name}-${m.method}-${i}`}>
+          <div className="move-list">{moves.length ? moves.map((m,i) => <button key={`${m.name}-${m.method}-${i}`}
+            aria-pressed={selectedMove === m.name} onClick={() => setSelectedMove(m.name)}>
             <strong>{nice(m.name)}</strong><span>{m.method === 'level-up' ? `Lv. ${m.level}` : nice(m.method)}</span>
-          </div>) : <p className="detail-muted">No matching moves.</p>}</div>
+          </button>) : <p className="detail-muted">No matching moves.</p>}</div>
+          {selectedMove && <MoveDetails key={selectedMove} name={selectedMove}/>}
         </details>}
       </div>
     </section>
