@@ -5,6 +5,7 @@ import { Details, PokemonImage, ViewPicker, viewModes } from './pokemon-details'
 import catalog from '../species.json';
 import { EnamelPin } from './enamel-pin';
 import FadeImage from './fade-image';
+import { CardInsights, PixelPokemon } from './battle-snapshot';
 import WorldMap from './world-map';
 import GenerationShowcase, { generations } from './generation-showcase';
 import pokemon from '../pokemon.json';
@@ -31,11 +32,13 @@ function Card({ item, favorite, onFavorite, onOpen, initialView }) {
         <span className="stage-ring" aria-hidden="true"/>
         {imageView === 'pin' ? <EnamelPin item={item}/> :
           <PokemonImage id={item.id} mode={imageView} alt="" loading={item.id <= 8 ? 'eager' : 'lazy'}/>}
+        <PixelPokemon id={item.id} className="card-pixel-sprite"/>
         {imageView !== 'artwork' && <span className="image-mode-badge">{viewModes.find(v => v.id === imageView)?.label}</span>}
       </div>
       <div className="card-info">
         <h3>{title(item.name)}</h3>
         <div className="chip-row">{item.types.map(t => <TypeChip key={t} type={t}/>)}</div>
+        <CardInsights item={item}/>
       </div>
     </button>
     <div className="card-actions">
@@ -205,7 +208,7 @@ export default function Main() {
         </div>}
       </section>
     </main>
-    <footer className="site-footer"><Ball/> Pokédex Field Guide <a className="author-link" href="https://github.com/TAMOTO24" target="_blank" rel="noreferrer">Автор · TAMOTO · GitHub ↗</a><span>Data & artwork · PokéAPI</span>
+    <footer className="site-footer"><Ball/> Pokédex Field Guide <a className="author-link" href="https://github.com/TAMOTO24" target="_blank" rel="noreferrer">Author · TAMOTO · GitHub ↗</a><span>Data & artwork · PokéAPI</span>
       <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
         <ArrowUp size={15}/> Back to top
       </button>
