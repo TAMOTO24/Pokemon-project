@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Compass, MapPin, Search, X } from 'lucide-react';
-import { title, art } from './pokemon-ui';
+import { Compass, Search, X } from 'lucide-react';
+import { title } from './pokemon-ui';
 import FadeImage from './fade-image';
+import BerryBag from './berry-bag';
 import './assets/world-map.css';
 
 const games = [
@@ -14,6 +15,14 @@ const games = [
   ['sword','Sword',8,'Galar'], ['shield','Shield',8,'Galar'], ['legends-arceus','Legends: Arceus',9,'Hisui'],
   ['scarlet','Scarlet',10,'Paldea'], ['violet','Violet',10,'Paldea']
 ];
+function PixelPin() {
+  return <svg viewBox="0 0 16 20" width="17" height="21" aria-hidden="true" shapeRendering="crispEdges">
+    <path fill="#654368" d="M4 0h8v2h2v2h2v8h-3v3h-2v3H9v2H7v-2H5v-3H3v-3H0V4h2V2h2z"/>
+    <path fill="#ed775d" d="M4 2h8v2h2v5H2V4h2z"/>
+    <path fill="#f9e9bd" d="M2 10h12v2h-3v3H9v3H7v-3H5v-3H2z"/>
+    <path fill="#fff7d7" d="M6 7h4v4H6z"/>
+  </svg>;
+}
 const cache = new Map();
 async function fetchData(path, signal) {
   if (cache.has(path)) return cache.get(path);
@@ -47,6 +56,7 @@ export default function WorldMap({ onClose, onPokemon }) {
   const [locationId, setLocationId] = useState(null);
   const [areaId, setAreaId] = useState(null);
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(0);
   const regionData = useResource('region/' + regionId);
   const location = useResource(locationId ? 'location/' + locationId : '');
   const areas = location.data?.areas || [];
@@ -58,8 +68,11 @@ export default function WorldMap({ onClose, onPokemon }) {
     return version ? [{ name: p.pokemon.name, id: resourceId(p.pokemon.url), chance: version.max_chance,
       levels: version.encounter_details.map(d => [d.min_level, d.max_level]) }] : [];
   }).sort((a,b) => b.chance - a.chance);
+  const pageCount = Math.max(1, Math.ceil(locations.length / 16));
+  const safePage = Math.min(page, pageCount - 1);
+  const markers = locations.slice(safePage * 16, (safePage + 1) * 16);
   function changeGame(value) {
-    setGame(value); setLocationId(null); setAreaId(null); setSearch('');
+    setGame(value); setLocationId(null); setAreaId(null); setSearch(''); setPage(0);
   }
   return <section className="world-map" aria-labelledby="map-title">
     <div className="map-heading"><div><div className="section-kicker"><span className="kicker-line"/> WORLD ATLAS</div>
@@ -70,15 +83,24 @@ export default function WorldMap({ onClose, onPokemon }) {
       <label>Game <select value={game} onChange={e => changeGame(e.target.value)}>
         {games.map(([id, name, , r]) => <option key={id} value={id}>{name} · {r}</option>)}
       </select></label>
-      <label className="map-search"><Search size={16}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Find a location" aria-label="Find a location"/></label>
+      <label className="map-search"><Search size={16}/><input value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} placeholder="Find a location" aria-label="Find a location"/></label>
     </div>
     <p className="map-note">Schematic location map · Select a location to see encounters recorded for the chosen game. Positions are illustrative.</p>
     <div className="map-layout">
+      <div className="map-canvas">
       <div className="map-board" aria-label="Locations">
         {!regionData.data ? <ResourceMessage resource={regionData}/> : locations.length ?
-          locations.map(l => <button key={l.name} className={locationId === resourceId(l.url) ? 'map-node node-selected' : 'map-node'}
+          markers.map(l => <button key={l.name} className={locationId === resourceId(l.url) ? 'map-node node-selected' : 'map-node'}
             aria-pressed={locationId === resourceId(l.url)} onClick={() => { setLocationId(resourceId(l.url)); setAreaId(null); }}>
-            <MapPin size={14}/>{title(l.name)}</button>) : <p className="map-message">No matching locations.</p>}
+            {locationId === resourceId(l.url) && encounters.length ?
+              <FadeImage className="marker-pokemon" src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${encounters[0].id}.png`} alt=""/> :
+              <PixelPin/>}<span>{title(l.name)}</span></button>) : <p className="map-message">No matching locations.</p>}
+      </div>
+      {pageCount > 1 && <div className="map-pagination">
+        <button disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>Previous</button>
+        <span>{safePage + 1} / {pageCount}</span>
+        <button disabled={safePage === pageCount - 1} onClick={() => setPage(safePage + 1)}>Next</button>
+      </div>}
       </div>
       <aside className="map-info">
         {!locationId ? <p className="map-message">Choose a location on the map.</p> :
@@ -91,12 +113,13 @@ export default function WorldMap({ onClose, onPokemon }) {
               encounters.length ? <div className="encounter-list">{encounters.map(p => {
                 const levels = p.levels.flat();
                 return <button key={p.id} onClick={() => onPokemon(p.id)} disabled={p.id > 1000}>
-                  <FadeImage src={art(p.id)} alt="" loading="lazy"/><span><strong>{title(p.name)}</strong>
+                  <FadeImage src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png`} alt="" loading="lazy"/><span><strong>{title(p.name)}</strong>
                   <small>Lv. {Math.min(...levels)}–{Math.max(...levels)} · {p.chance}% max</small></span>
                 </button>;
               })}</div> : <p className="map-message">No encounters recorded here for this game.</p>}
           </>}
       </aside>
     </div>
+    <BerryBag/>
   </section>;
 }

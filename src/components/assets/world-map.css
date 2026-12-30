@@ -25,3 +25,41 @@
   .map-board { max-height: 230px; padding: 10px; }
   .map-controls select, .map-search input { font-size: 16px; }
 }
+.map-canvas { min-width: 0; }
+.map-board {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-content: space-around;
+  align-items: center; gap: 7px; min-height: 330px; max-height: none; padding: 14px;
+  background: #a7c987 url('../../../public/atlas/pixel-terrain.svg') center / cover;
+  image-rendering: pixelated; border: 3px solid #a5bd91; border-radius: 10px;
+}
+.map-node { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: 3px; border: 0; border-radius: 6px; background: #fff9e9d9; color: #40354b; box-shadow: 0 2px 0 #4e674c55; }
+.map-node span { max-width: 100%; overflow-wrap: anywhere; font-size: 10px; line-height: 1.15; }
+.map-node svg { filter: drop-shadow(1px 2px 0 #334c4855); }
+.map-node.node-selected { background: #fff0b9; color: #683e61; outline: 2px solid #805376; }
+.map-pagination { display: flex; justify-content: center; align-items: center; gap: 10px; padding-top: 8px; font-size: 12px; color: #655572; }
+.map-pagination button { border: 1px solid #ded6eb; border-radius: 8px; background: #f7f2fc; color: #60458e; padding: 6px 10px; }
+.map-pagination button:disabled { opacity: .45; }
+.encounter-list img, .berry-grid img { image-rendering: pixelated; }
+.berry-bag { margin-top: 16px; border: 1px solid #e1d8ed; border-radius: 14px; padding: 12px; background: #fbf8ff; }
+.berry-bag summary { cursor: pointer; color: #493368; font-size: 17px; font-weight: 750; }
+.berry-bag summary span { font-size: 11px; color: #76648d; margin-left: 6px; }
+.berry-bag > input { padding: 8px 10px; border: 1px solid #ded6eb; border-radius: 8px; background: white; }
+.berry-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(72px,1fr)); gap: 5px; max-height: 230px; overflow: auto; margin: 10px 0; }
+.berry-grid button { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 1px solid #e5ddef; background: white; color: #534366; border-radius: 8px; padding: 4px; font-size: 11px; }
+.berry-grid button[aria-pressed="true"] { border-color: #8059c9; background: #eee4ff; }
+.berry-grid img { width: 40px; height: 40px; object-fit: contain; }
+.berry-info { display: flex; flex-wrap: wrap; gap: 6px 14px; color: #665779; font-size: 12px; }
+.berry-info strong { color: #493368; }
+.author-link { color: #6944ad; font-weight: 700; text-decoration: none; }
+.author-link:hover { text-decoration: underline; }
+@media (max-width: 680px) {
+  .map-board { min-height: 340px; padding: 8px; gap: 5px; }
+  .map-node { min-height: 44px; }
+  .berry-bag > input { font-size: 16px; }
+}
+.map-node, .map-node.node-selected { background: transparent; box-shadow: none; outline: none; }
+.map-node svg { width: 23px; height: 28px; }
+.map-node span { background: #fff9e9ed; border-radius: 4px; padding: 3px 4px; color: #40354b; }
+.map-node:hover span, .map-node.node-selected span { background: #ffedaa; color: #60384f; }
+.map-node:focus-visible { outline: 3px solid #9872ed; }
+.marker-pokemon { width: 38px; height: 38px; image-rendering: pixelated; object-fit: contain; }
