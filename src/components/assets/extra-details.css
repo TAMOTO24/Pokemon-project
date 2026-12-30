@@ -1,0 +1,25 @@
+.evolution-item { display: inline-flex; align-items: center; gap: 7px; padding: 3px 8px; border: 1px solid #e7d9f5; border-radius: 8px; background: #f3eaff; color: #60418e; font-size: 12px; font-weight: 750; }
+.evolution-item img { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.guide-method-content { display: grid; gap: 4px; }
+.guide-method-content .evolution-item { justify-self: start; }
+.extra-encounter-panel { margin: 0 0 14px; }
+.extra-encounter-panel summary { cursor: pointer; color: #342747; font-size: 17px; font-weight: 750; }
+.encounter-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.encounter-controls label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #655779; }
+.encounter-controls select, .encounter-controls input { border: 1px solid #ded6eb; border-radius: 8px; padding: 8px; background: white; color: #493961; min-width: 0; }
+.detail-encounters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; max-height: 280px; overflow: auto; }
+.detail-encounters > div { background: #f0eafa; padding: 9px; border-radius: 9px; font-size: 12px; color: #504166; }
+.detail-encounters strong, .detail-encounters small, .detail-encounters span { display: block; margin-bottom: 3px; }
+.detail-encounters small { color: #766588; }
+.data-retry { border: 0; background: #eee4ff; color: #6240b2; border-radius: 6px; padding: 4px 8px; }
+.move-list button { display: flex; align-items: center; justify-content: space-between; gap: 4px; text-align: left; padding: 8px; border: 1px solid transparent; border-radius: 7px; background: #f0ebf8; color: #443651; font-size: 11px; }
+.move-list button[aria-pressed="true"] { border-color: #9875d5; background: #e9dcff; }
+.move-details { margin-top: 12px; padding: 12px; background: #f3edfc; border-radius: 10px; color: #514262; }
+.move-details h4 { margin: 0 0 8px; }
+.move-details p { font-size: 13px; line-height: 1.5; }
+.move-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.move-facts span { padding: 5px 8px; border-radius: 8px; background: white; font-size: 11px; }
+@media (max-width: 540px) {
+  .detail-encounters { grid-template-columns: 1fr; }
+  .encounter-controls input, .encounter-controls select { font-size: 16px; }
+}
