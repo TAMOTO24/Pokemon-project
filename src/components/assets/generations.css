@@ -1,0 +1,33 @@
+.generation-showcase { margin-top: 26px; }
+.generation-banner { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; border-radius: 20px; padding: 19px 24px; color: #fff; background: radial-gradient(ellipse at 82% 0%,#b18af5,transparent 46%),linear-gradient(110deg,#50339a,#7650c8 62%,#936de1); box-shadow: 0 6px 16px #6039a52b; }
+.generation-kicker { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: 1.5px; font-weight: 750; color: #e9dcff; }
+.generation-banner h2 { font-size: clamp(24px,3vw,36px); margin: 5px 0 2px; letter-spacing: -.05em; }
+.generation-banner h2 span { color: #e0caff; font-weight: 600; }
+.generation-banner p { font-size: 13px; margin: 0; color: #eee5ff; }
+.generation-watermark { font-size: clamp(48px,8vw,110px); line-height: .9; font-weight: 900; letter-spacing: -.08em; opacity: .2; padding-right: 12px; }
+.generation-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 11px 2px; scrollbar-width: thin; }
+.generation-tabs button { flex: 1 0 auto; border: 1px solid #e2daef; background: white; color: #665779; border-radius: 10px; padding: 7px 10px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; }
+.generation-tabs button[aria-pressed="true"] { color: #fff; background: #7550ce; border-color: #7550ce; }
+.family-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.family-card { min-width: 0; background: linear-gradient(145deg,#fff,var(--type-bg)); border: 1px solid #e4deed; border-radius: 15px; padding: 10px 12px; }
+.family-label { display: flex; justify-content: space-between; color: #675b79; font-size: 10px; font-weight: 700; }
+.family-label span { color: var(--type-color); }
+.family-forms { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px; margin-top: 5px; }
+.family-forms button { min-width: 0; flex: 1 1 48px; max-width: 90px; padding: 3px 1px; border: 0; border-radius: 8px; background: transparent; color: #322743; }
+.family-forms button:hover { background: #ffffffa0; }
+.family-forms img { display: block; width: 100%; height: 55px; object-fit: contain; }
+.family-forms button span { display: block; font-size: 10px; font-weight: 700; overflow-wrap: anywhere; }
+.family-arrow, .family-or { flex-shrink: 0; color: #87749d; }
+@media (max-width: 950px) { .family-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 540px) {
+  .generation-showcase { margin-top: 15px; }
+  .generation-banner { padding: 14px; border-radius: 15px; }
+  .generation-banner p { font-size: 12px; }
+  .generation-watermark { font-size: 42px; padding: 0; }
+  .generation-tabs button { min-height: 40px; }
+  .family-grid { gap: 7px; }
+  .family-card { padding: 7px; }
+  .family-forms img { height: 42px; }
+  .family-forms button { flex-basis: 34px; }
+  .family-arrow { width: 9px; }
+}
