@@ -118,3 +118,7 @@
   .filter-list:not(.filters-expanded) { scrollbar-width: none; }
   .filter-list:not(.filters-expanded)::-webkit-scrollbar { display: none; }
 }
+@media (max-width: 540px) {
+  .header-inner .main-nav button { padding: 6px; gap: 4px; }
+  .header-inner .main-nav button svg { width: 13px; }
+}

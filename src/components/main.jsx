@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleDot, Heart, Layers2, Pin, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleDot, Heart, Layers2, Map as MapIcon, Pin, Search, X } from 'lucide-react';
 import { typeInfo, art, number, title, palette, Ball, TypeChip } from './pokemon-ui';
 import { Details, PokemonImage, ViewPicker, viewModes } from './pokemon-details';
 import catalog from '../species.json';
 import { EnamelPin } from './enamel-pin';
 import FadeImage from './fade-image';
+import WorldMap from './world-map';
 import GenerationShowcase, { generations } from './generation-showcase';
 import pokemon from '../pokemon.json';
 import './assets/pokedex.css';
@@ -67,10 +68,15 @@ export default function Main() {
   const [includeEvolutions, setIncludeEvolutions] = useState(false);
   const [generationFilter, setGenerationFilter] = useState('all');
   const [showcaseGeneration, setShowcaseGeneration] = useState('i');
+  const [mapOpen, setMapOpen] = useState(false);
+  const mapRef = useRef(null);
   const sectionRef = useRef(null);
   const searchRef = useRef(null);
   const closeDetails = React.useCallback(() => setSelected(null), []);
   useEffect(() => { try { localStorage.setItem('pokedex-favorites', JSON.stringify(favorites)); } catch {} }, [favorites]);
+  useEffect(() => {
+    if (mapOpen) mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [mapOpen]);
   useEffect(() => {
     const handleShortcut = event => {
       const target = event.target;
@@ -84,7 +90,7 @@ export default function Main() {
   }, [selected]);
   const toggleFavorite = id => setFavorites(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]);
   const resetFilters = () => { setPage(0); setQuery(''); setTypes([]); setGenerationFilter('all'); };
-  const changeView = v => { setView(v); resetFilters(); };
+  const changeView = v => { setMapOpen(false); setView(v); resetFilters(); };
   const changeGeneration = id => {
     setGenerationFilter(id);
     if (id !== 'all') setShowcaseGeneration(id);
@@ -118,6 +124,7 @@ export default function Main() {
           <button className={view === 'favorites' ? 'nav-active' : ''} onClick={() => changeView('favorites')}>
             <Heart size={16}/> Favorites{favorites.length > 0 && <span className="nav-count">{favorites.length}</span>}
           </button>
+          <button className={mapOpen ? 'nav-active' : ''} onClick={() => setMapOpen(!mapOpen)} aria-expanded={mapOpen}><MapIcon size={16}/> Map</button>
         </nav>
         <div className="header-label"><span/> National Pokédex</div>
       </div>
@@ -136,6 +143,10 @@ export default function Main() {
         <div className="hero-art" aria-hidden="true"><div className="hero-halo"/><FadeImage src={art(94)} alt="" loading="eager"/></div>
         <div className="featured-label"><span>FEATURED POKÉMON</span><strong>Gengar <b>#0094</b></strong></div>
       </section>
+      {mapOpen && <div ref={mapRef}><WorldMap onClose={() => setMapOpen(false)} onPokemon={id => {
+        const p = pokemonById.get(id);
+        if (p) { setDetailView('artwork'); setSelected(p); }
+      }}/></div>}
       <GenerationShowcase generation={showcaseGeneration} onGenerationChange={changeGeneration} onSelect={p => { setDetailView('artwork'); setSelected(p); }}/>
       <section className="explorer" ref={sectionRef}>
         <div className="section-heading">
