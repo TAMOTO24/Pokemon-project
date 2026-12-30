@@ -1,6 +1,6 @@
 import React from 'react';
 import { Activity, Sparkles, TrendingUp } from 'lucide-react';
-import extraData from '../pokemon-extra.json';
+import cardData from '../card-insights.json';
 import { title } from './pokemon-ui';
 import FadeImage from './fade-image';
 import matchups from '../type-matchups.json';
@@ -16,7 +16,7 @@ export function PixelPokemon({ id, className = '' }) {
   return <FadeImage className={`pixel-pokemon ${className}`} src={sprite(id)} alt="" loading="lazy"/>;
 }
 export function CardInsights({ item }) {
-  const abilities = extraData.extra[item.id]?.abilities || item.abilities.map(name => ({ name }));
+  const abilities = cardData[item.id]?.abilities || item.abilities.map(name => ({ name }));
   const total = item.stats.reduce((sum, s) => sum + s.value, 0);
   return <div className="card-insights">
     <div className="card-abilities"><span className="insight-label"><Sparkles size={13}/> Abilities</span>
@@ -33,7 +33,7 @@ export function BattleReadout({ item }) {
   const values = Object.fromEntries(item.stats.map(s => [s.name,s.value]));
   const offense = values.attack === values['special-attack'] ? 'Balanced' :
     values.attack > values['special-attack'] ? 'Physical' : 'Special';
-  const effort = extraData.extra[item.id]?.effort || [];
+  const effort = cardData[item.id]?.effort || [];
   return <section className="detail-panel battle-readout">
     <h3><TrendingUp size={17}/> Battle & training overview</h3>
     <div className="battle-facts">
