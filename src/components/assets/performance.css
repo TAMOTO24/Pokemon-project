@@ -1,0 +1,71 @@
+.header-tools { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.performance-control {
+  display: inline-flex; align-items: center; gap: 5px; color: #665482;
+  font-size: 12px; font-weight: 650; white-space: nowrap;
+}
+.performance-control select {
+  color: #523878; background: #f1eafa; border: 1px solid #e2d6f3;
+  border-radius: 8px; padding: 5px 4px; cursor: pointer;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.loading-dialog { background: white; border-radius: 16px; padding: 20px; color: #47335d; }
+.loading-dialog button { margin-left: 10px; }
+.static-pin {
+  border: 3px solid #d6ad53; border-radius: 50%; background: #fff0c5;
+  box-shadow: inset 0 0 0 2px #fff9e7;
+}
+.static-pin img { width: 85%; height: 85%; object-fit: contain; }
+
+/* Let the browser skip painting cards outside the viewport. */
+.poke-card { content-visibility: auto; contain-intrinsic-size: auto 380px; }
+
+@keyframes card-arrive {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes dialog-arrive {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes orbit-turn { to { transform: rotate(345deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-performance="full"] .card-grid > .poke-card:nth-child(-n+8) {
+    animation: card-arrive .32s ease-out backwards;
+    animation-delay: calc((var(--card-order, 0)) * 28ms);
+  }
+  .card-grid > :nth-child(2) { --card-order: 1; }
+  .card-grid > :nth-child(3) { --card-order: 2; }
+  .card-grid > :nth-child(4) { --card-order: 3; }
+  .card-grid > :nth-child(5) { --card-order: 4; }
+  .card-grid > :nth-child(6) { --card-order: 5; }
+  .card-grid > :nth-child(7) { --card-order: 6; }
+  .card-grid > :nth-child(8) { --card-order: 7; }
+  [data-performance="full"] .extended-modal { animation: dialog-arrive .24s ease-out both; }
+  [data-performance="full"] .hero-orbits { animation: orbit-turn 50s linear infinite; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-performance="full"] .poke-card:hover .card-stage .pokemon-image {
+    transform: translateY(-5px) scale(1.045) rotate(-2deg);
+  }
+}
+[data-reduced-motion="true"] *, [data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important; scroll-behavior: auto !important;
+}
+[data-performance="low"] .hero-art img,
+[data-performance="low"] .card-stage img,
+[data-performance="low"] .detail-art img { filter: none; }
+[data-performance="low"] .modal-backdrop { backdrop-filter: none; }
+[data-performance="low"] .featured-label { backdrop-filter: none; }
+[data-performance="low"] .poke-card { box-shadow: none; }
+[data-performance="low"] .fade-image.image-loading { background: #e7e0f1; }
+@media (max-width: 700px) {
+  .header-inner { flex-wrap: wrap; height: auto; min-height: 62px; padding: 8px 0; gap: 6px !important; }
+  .header-tools { gap: 0; }
+  .header-tools .header-label, .performance-label { display: none; }
+  .header-inner .main-nav { order: 3; width: 100%; justify-content: center; }
+}
