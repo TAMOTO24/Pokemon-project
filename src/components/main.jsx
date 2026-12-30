@@ -4,6 +4,7 @@ import { typeInfo, art, number, title, palette, Ball, TypeChip } from './pokemon
 import { Details, PokemonImage, ViewPicker, viewModes } from './pokemon-details';
 import catalog from '../species.json';
 import { EnamelPin } from './enamel-pin';
+import GenerationShowcase from './generation-showcase';
 import pokemon from '../pokemon.json';
 import './assets/pokedex.css';
 
@@ -126,6 +127,7 @@ export default function Main() {
         <div className="hero-art" aria-hidden="true"><div className="hero-halo"/><img src={art(94)} alt=""/></div>
         <div className="featured-label"><span>FEATURED POKÉMON</span><strong>Gengar <b>#0094</b></strong></div>
       </section>
+      <GenerationShowcase onSelect={p => { setDetailView('artwork'); setSelected(p); }}/>
       <section className="explorer" ref={sectionRef}>
         <div className="section-heading">
           <div><div className="section-kicker"><span className="kicker-line"/> COLLECTION</div>
