@@ -1,0 +1,47 @@
+.pixel-pokemon { image-rendering: pixelated; object-fit: contain; }
+.card-stage .card-pixel-sprite {
+  position: absolute; top: auto; left: auto; right: 7px; bottom: 5px;
+  width: 44px; height: 44px; transform: none; z-index: 2;
+  background: #ffffffa8; border: 1px solid #ffffffb0; border-radius: 10px;
+}
+.poke-card:hover .card-stage .card-pixel-sprite { transform: none; }
+.card-insights { margin-top: 12px; border-top: 1px solid #eee8f4; padding-top: 10px; }
+.insight-label { display: inline-flex; align-items: center; gap: 5px; color: #6c5c80; font-size: 11px; font-weight: 750; }
+.card-abilities > div { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.ability-tag { font-size: 10px; font-weight: 650; color: #60428c; background: #f0e9fc; padding: 4px 6px; border-radius: 6px; }
+.card-stat-heading { display: flex; align-items: center; justify-content: space-between; gap: 3px; margin: 10px 0 5px; }
+.card-stat-heading > b { font-size: 10px; color: #7653b0; }
+.mini-stats { display: grid; gap: 4px; }
+.mini-stat { display: grid; grid-template-columns: 27px 1fr 25px; align-items: center; gap: 5px; font-size: 10px; color: #665a75; }
+.mini-stat > i { height: 5px; border-radius: 8px; background: #eee9f4; overflow: hidden; }
+.mini-stat i b { display: block; height: 100%; border-radius: inherit; background: var(--type-color); }
+.mini-stat strong { text-align: right; color: #473953; }
+.battle-readout { margin-bottom: 14px; }
+.battle-readout h3 { display: flex; align-items: center; gap: 7px; }
+.battle-facts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
+.battle-facts div { background: #eee7fa; border-radius: 10px; padding: 8px; }
+.battle-facts span, .battle-facts strong { display: block; }
+.battle-facts span { color: #705e83; font-size: 10px; }
+.battle-facts strong { color: #48345e; font-size: 13px; margin-top: 3px; }
+@media (max-width: 540px) {
+  .card-stage .card-pixel-sprite { width: 32px; height: 32px; border-radius: 7px; right: 4px; bottom: 4px; }
+  .card-insights { margin-top: 8px; padding-top: 7px; }
+  .mini-stat { grid-template-columns: 24px 1fr 20px; gap: 3px; }
+  .battle-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+.guide-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.guide-count, .guide-step-number { font-size: 10px; font-weight: 750; color: #704ab0; background: #eee5ff; border-radius: 20px; padding: 4px 8px; }
+.guide-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+.guide-step { min-width: 0; padding: 10px; border: 1px solid #e6dcef; border-radius: 14px; background: linear-gradient(145deg,#fff,#f2ebfc); }
+.guide-step-number { display: inline-block; }
+.guide-forms { display: flex; justify-content: space-around; align-items: center; gap: 5px; color: #856aa9; padding: 7px 0; }
+.guide-forms > div { display: grid; justify-items: center; min-width: 0; flex: 1; color: #48355f; font-size: 13px; text-align: center; }
+.guide-forms .pixel-pokemon { width: 72px; height: 72px; }
+.guide-step .guide-method { padding: 7px 0 0; border-top: 1px solid #e9e0f3; font-size: 12px; }
+.stab-guide { margin-top: 10px; padding: 10px; border-radius: 10px; background: #f7f3fd; color: #59476c; }
+.stab-guide strong { font-size: 13px; }
+.stab-guide p { margin: 5px 0; font-size: 12px; line-height: 1.45; }
+@media (max-width: 540px) {
+  .guide-grid { grid-template-columns: 1fr; }
+  .guide-forms .pixel-pokemon { width: 60px; height: 60px; }
+}
