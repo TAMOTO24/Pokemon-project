@@ -4,7 +4,7 @@ import { typeInfo, art, number, title, palette, Ball, TypeChip } from './pokemon
 import { Details, PokemonImage, ViewPicker, viewModes } from './pokemon-details';
 import catalog from '../species.json';
 import { EnamelPin } from './enamel-pin';
-import GenerationShowcase from './generation-showcase';
+import GenerationShowcase, { generations } from './generation-showcase';
 import pokemon from '../pokemon.json';
 import './assets/pokedex.css';
 
@@ -64,6 +64,8 @@ export default function Main() {
   const [imageView, setImageView] = useState('artwork');
   const [detailView, setDetailView] = useState('artwork');
   const [includeEvolutions, setIncludeEvolutions] = useState(false);
+  const [generationFilter, setGenerationFilter] = useState('all');
+  const [showcaseGeneration, setShowcaseGeneration] = useState('i');
   const sectionRef = useRef(null);
   const searchRef = useRef(null);
   const closeDetails = React.useCallback(() => setSelected(null), []);
@@ -80,8 +82,13 @@ export default function Main() {
     return () => document.removeEventListener('keydown', handleShortcut);
   }, [selected]);
   const toggleFavorite = id => setFavorites(old => old.includes(id) ? old.filter(x => x !== id) : [...old, id]);
-  const resetFilters = () => { setPage(0); setQuery(''); setTypes([]); };
+  const resetFilters = () => { setPage(0); setQuery(''); setTypes([]); setGenerationFilter('all'); };
   const changeView = v => { setView(v); resetFilters(); };
+  const changeGeneration = id => {
+    setGenerationFilter(id);
+    if (id !== 'all') setShowcaseGeneration(id);
+    setPage(0);
+  };
   const toggleType = type => {
     setTypes(old => type === 'all' ? [] : old.includes(type) ? old.filter(t => t !== type) : [...old, type]);
     setPage(0);
@@ -89,10 +96,11 @@ export default function Main() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase().replace(/^#/, '');
     return pokemon.filter(p => (view !== 'favorites' || favorites.includes(p.id)) &&
+      (generationFilter === 'all' || catalog.species[p.id]?.generation === 'generation-' + generationFilter) &&
       (view === 'favorites' || includeEvolutions || !catalog.species[p.id]?.evolutionFrom) &&
       (!q || p.name.includes(q.replace(/ /g, '-')) || String(p.id).padStart(4, '0').includes(q)) &&
       (!types.length || p.types.some(t => types.includes(t))));
-  }, [query, types, view, favorites, includeEvolutions]);
+  }, [query, types, view, favorites, includeEvolutions, generationFilter]);
   const pageCount = Math.ceil(filtered.length / perPage);
   const safePage = Math.min(page, Math.max(0, pageCount - 1));
   const visible = filtered.slice(safePage * perPage, (safePage + 1) * perPage);
@@ -127,7 +135,7 @@ export default function Main() {
         <div className="hero-art" aria-hidden="true"><div className="hero-halo"/><img src={art(94)} alt=""/></div>
         <div className="featured-label"><span>FEATURED POKÉMON</span><strong>Gengar <b>#0094</b></strong></div>
       </section>
-      <GenerationShowcase onSelect={p => { setDetailView('artwork'); setSelected(p); }}/>
+      <GenerationShowcase generation={showcaseGeneration} onGenerationChange={changeGeneration} onSelect={p => { setDetailView('artwork'); setSelected(p); }}/>
       <section className="explorer" ref={sectionRef}>
         <div className="section-heading">
           <div><div className="section-kicker"><span className="kicker-line"/> COLLECTION</div>
@@ -152,6 +160,12 @@ export default function Main() {
           </div>
         </div>
         <div className="catalog-toolbar">
+          <label className="generation-select">Generation
+            <select value={generationFilter} onChange={e => changeGeneration(e.target.value)}>
+              <option value="all">All generations</option>
+              {generations.map(([id, roman, region]) => <option key={id} value={id}>Gen {roman} · {region}</option>)}
+            </select>
+          </label>
           {view === 'explore' && <label className="evolution-toggle"><input type="checkbox" checked={includeEvolutions}
             onChange={e => { setIncludeEvolutions(e.target.checked); setPage(0); }}/> Include evolved forms</label>}
           <ViewPicker value={imageView} onChange={setImageView}/>
@@ -160,7 +174,7 @@ export default function Main() {
           favorite={favorites.includes(p.id)} onFavorite={() => toggleFavorite(p.id)} onOpen={mode => { setDetailView(mode); setSelected(p); }}/>)}</div> :
           <div className="empty-state"><Search size={30}/><h3>No Pokémon found</h3>
             <p>{view === 'favorites' && !favorites.length ? 'Save Pokémon with the heart button to build your collection.' : 'Try another search, clear filters, or include evolved forms.'}</p>
-            {(query || types.length > 0) && <button onClick={resetFilters}>Clear search and filters</button>}
+            {(query || types.length > 0 || generationFilter !== 'all') && <button onClick={resetFilters}>Clear search and filters</button>}
             {!includeEvolutions && view === 'explore' && <button onClick={() => { setIncludeEvolutions(true); setPage(0); }}>Include evolved forms</button>}
             <button onClick={() => { changeView('explore'); }}>Explore all Pokémon <ArrowRight size={15}/></button>
           </div>}

@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { art, number, palette, title } from './pokemon-ui';
 import catalog from '../species.json';
 import pokemon from '../pokemon.json';
 import './assets/generations.css';
 
-const generations = [
+export const generations = [
   ['i', 'I', 'Kanto'], ['ii', 'II', 'Johto'], ['iii', 'III', 'Hoenn'],
   ['iv', 'IV', 'Sinnoh'], ['v', 'V', 'Unova'], ['vi', 'VI', 'Kalos'],
   ['vii', 'VII', 'Alola'], ['viii', 'VIII', 'Galar'], ['ix', 'IX', 'Paldea']
@@ -32,8 +32,7 @@ function familiesFor(generation) {
   });
 }
 
-export default function GenerationShowcase({ onSelect }) {
-  const [generation, setGeneration] = useState('i');
+export default function GenerationShowcase({ onSelect, generation, onGenerationChange }) {
   const [, roman, region] = generations.find(g => g[0] === generation);
   const families = familiesFor(generation);
   return <section className="generation-showcase" aria-labelledby="generation-title">
@@ -47,7 +46,7 @@ export default function GenerationShowcase({ onSelect }) {
     </div>
     <div className="generation-tabs" role="group" aria-label="Pokémon generation">
       {generations.map(([id, label, name]) => <button key={id} aria-pressed={generation === id}
-        onClick={() => setGeneration(id)} title={name}>
+        onClick={() => onGenerationChange(id)} title={name}>
         <strong>{label}</strong><span>{name}</span>
       </button>)}
     </div>
