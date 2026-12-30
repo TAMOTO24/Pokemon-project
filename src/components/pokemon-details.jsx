@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Box, Film, Heart, Image, Layers2, Pin, X } from 'lucide-react';
 import { art, number, palette, title, TypeChip } from './pokemon-ui';
 import { EnamelPin } from './enamel-pin';
+import FadeImage from './fade-image';
 import matchups from '../type-matchups.json';
 import extraData from '../pokemon-extra.json';
 
@@ -23,7 +24,7 @@ export function PokemonImage({ id, mode = 'artwork', shiny = false, alt = '', lo
     animated: `${spriteRoot}/other/showdown/${shiny ? 'shiny/' : ''}${id}.gif`
   };
   const fallback = failed === key;
-  return <img key={key} src={fallback ? sources.artwork : sources[mode] || art(id)} alt={alt} loading={loading}
+  return <FadeImage key={key} src={fallback ? sources.artwork : sources[mode] || art(id)} alt={alt} loading={loading}
     className={`pokemon-image image-${fallback ? 'artwork' : mode}`}
     onError={e => { if (!fallback) setFailed(key); else e.currentTarget.style.visibility = 'hidden'; }}/>;
 }
@@ -92,7 +93,7 @@ function Evolution({ chain, currentId, onSelect, pokemonById }) {
           {stage.map(node => <button key={node.id} className={`evolution-node ${currentId === node.id ? 'node-active' : ''}`}
             disabled={!pokemonById.has(node.id)} aria-pressed={currentId === node.id}
             onClick={() => onSelect(pokemonById.get(node.id))}>
-            <img src={art(node.id)} alt="" loading="lazy"/>
+            <FadeImage src={art(node.id)} alt="" loading="lazy"/>
             <span><strong>{nice(node.name)}</strong><small>{i === 0 ? 'Starting form' : node.details.length ?
               node.details.map(conditionText).join(' OR ') : 'Special evolution'}</small></span>
           </button>)}

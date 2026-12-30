@@ -4,6 +4,7 @@ import { typeInfo, art, number, title, palette, Ball, TypeChip } from './pokemon
 import { Details, PokemonImage, ViewPicker, viewModes } from './pokemon-details';
 import catalog from '../species.json';
 import { EnamelPin } from './enamel-pin';
+import FadeImage from './fade-image';
 import GenerationShowcase, { generations } from './generation-showcase';
 import pokemon from '../pokemon.json';
 import './assets/pokedex.css';
@@ -132,7 +133,7 @@ export default function Main() {
           <p>Discover, search and collect your favorite Pokémon in one beautifully organized Pokédex.</p>
           <button className="chromatic-button" onClick={() => { setDetailView(imageView); setSelected(featured); }}>Meet Gengar <ArrowRight size={17}/></button>
         </div>
-        <div className="hero-art" aria-hidden="true"><div className="hero-halo"/><img src={art(94)} alt=""/></div>
+        <div className="hero-art" aria-hidden="true"><div className="hero-halo"/><FadeImage src={art(94)} alt="" loading="eager"/></div>
         <div className="featured-label"><span>FEATURED POKÉMON</span><strong>Gengar <b>#0094</b></strong></div>
       </section>
       <GenerationShowcase generation={showcaseGeneration} onGenerationChange={changeGeneration} onSelect={p => { setDetailView('artwork'); setSelected(p); }}/>

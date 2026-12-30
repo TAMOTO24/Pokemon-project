@@ -4,6 +4,7 @@ import { art, number, palette, title } from './pokemon-ui';
 import catalog from '../species.json';
 import pokemon from '../pokemon.json';
 import './assets/generations.css';
+import FadeImage from './fade-image';
 
 export const generations = [
   ['i', 'I', 'Kanto'], ['ii', 'II', 'Johto'], ['iii', 'III', 'Hoenn'],
@@ -57,7 +58,7 @@ export default function GenerationShowcase({ onSelect, generation, onGenerationC
           {family.map(({ pokemon: p, depth }, i) => <React.Fragment key={p.id}>
             {i > 0 && (depth > family[i - 1].depth ? <ArrowRight className="family-arrow" size={13} aria-hidden="true"/> : <span className="family-or">/</span>)}
             <button onClick={() => onSelect(p)} aria-label={`Open ${title(p.name)} from generation showcase`}>
-              <img src={art(p.id)} alt="" loading="lazy"/><span>{title(p.name)}</span>
+              <FadeImage src={art(p.id)} alt="" loading="lazy"/><span>{title(p.name)}</span>
             </button>
           </React.Fragment>)}
         </div>
