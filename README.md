@@ -30,6 +30,14 @@ PORT=3001 npm start
 - Browse the **Pixel berry bag** for berry sprites, flavors and growth data.
 - Press `/` to focus search and `Esc` to close a detail sheet.
 
+## Performance and motion
+
+Use **Performance** in the header to choose Auto, Low power or Full effects. Auto uses available device memory, processor count and data-saving preferences. Your choice is saved in browser storage. System reduced-motion preferences are respected in every mode.
+
+Low power mode limits the catalog to 16 cards per page, replaces animated sprites and pin previews with static images, and removes costly blur and decorative animations. Artwork is decoded asynchronously and offscreen cards can skip rendering. Details, the map and the interactive pin renderer load when opened.
+
+The detail sheet uses [Motion for React](https://motion.dev/docs/react-lazy-motion) with lazily loaded animation features. CSS provides the card entrances, hover effects and hero orbit. Low power and reduced-motion modes disable decorative motion.
+
 ## Commands
 
 | Command | Purpose |
@@ -46,6 +54,7 @@ Before deploying, check the `homepage` field in `package.json` and your GitHub P
 - `src/components/main.jsx` — catalog, search, filters and favorites.
 - `src/components/pokemon-details.jsx` — detail sheets and evolution guides.
 - `src/components/battle-snapshot.jsx` — card stats, abilities and battle summaries.
+- `src/components/performance-mode.jsx` — device preferences and performance settings.
 - `src/components/extra-details.jsx` — on-demand encounters and move details.
 - `src/components/world-map.jsx` — game atlas and location markers.
 - `src/components/berry-bag.jsx` — searchable berry reference.
