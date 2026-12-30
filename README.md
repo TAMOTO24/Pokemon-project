@@ -1,66 +1,67 @@
 # Pokédex Field Guide
 
-Адаптивный каталог Pokémon на React. В нём можно искать покемонов, изучать эволюции и характеристики, менять вид иллюстрации и собирать избранное.
+An adaptive React Pokémon catalog with evolution guides, battle information, a game atlas and collectible artwork views.
 
-## Быстрый запуск
+## Getting started
 
-Понадобятся Node.js и npm. Проект проверялся с Node.js 24.
+Install Node.js and npm. The project has been tested with Node.js 24.
 
 ```bash
 npm ci
 npm start
 ```
 
-Откройте [http://localhost:3000](http://localhost:3000). Если порт занят, Create React App предложит другой. На macOS и Linux можно сразу выбрать порт:
+Open [http://localhost:3000](http://localhost:3000). Create React App may offer another port if this one is in use. On macOS and Linux, you can choose a port directly.
 
 ```bash
 PORT=3001 npm start
 ```
 
-## Возможности
+## Features
 
-- Поиск по имени и номеру, фильтры по типам и постраничный каталог.
-- Начальные формы по умолчанию. Галочка **Include evolved forms** добавляет остальные формы.
-- Подробная карточка с цепочкой эволюций и условиями перехода.
-- Характеристики, способности, слабости, сопротивления, сведения о размножении и изучаемых приёмах.
-- Иллюстрации, пиксельные спрайты, 3D-рендеры, анимации и эмалевые значки ReactDrops.
-- В карточке значок можно поворачивать мышью или пальцем и переключать между 3D и плоским видом.
-- Shiny-окраски для изображений и сохранение избранного в браузере.
-- Мобильная раскладка с прокруткой фильтров и эволюций.
-- Клавиша `/` переводит фокус в поиск. `Esc` закрывает карточку.
+- Search by name or number and filter by type or generation.
+- Browse base forms by default. Enable **Include evolved forms** to show later stages.
+- Explore illustrated evolution steps, required items, known locations and conditions.
+- View abilities, base stats, EV yields, type matchups and battle summaries directly in the guide.
+- Expand encounter locations by game and inspect individual moves for power, accuracy, PP and effects.
+- Switch between artwork, pixel sprites, 3D renders, animations and interactive ReactDrops enamel pins.
+- Save favorites in browser storage and use the mobile layout.
+- Open the **Map** atlas to select a game and explore locations and encounters.
+- Browse the **Pixel berry bag** for berry sprites, flavors and growth data.
+- Press `/` to focus search and `Esc` to close a detail sheet.
 
-## Команды
+## Commands
 
-| Команда | Назначение |
+| Command | Purpose |
 | --- | --- |
-| `npm start` | Запуск для разработки |
-| `npm test -- --watchAll=false --runInBand` | Однократный запуск тестов |
-| `npm run build` | Production-сборка в папку `build/` |
-| `npm run deploy` | Публикация через настроенный `gh-pages` |
+| `npm start` | Start the development server |
+| `npm test -- --watchAll=false --runInBand` | Run tests once |
+| `npm run build` | Create a production build in `build/` |
+| `npm run deploy` | Publish using the configured `gh-pages` script |
 
-Для публикации проверьте поле `homepage` в `package.json` и доступ к репозиторию GitHub Pages.
+Before deploying, check the `homepage` field in `package.json` and your GitHub Pages repository access.
 
-## Структура
+## Project structure
 
-- `src/components/main.jsx` — каталог, поиск, фильтры и избранное.
-- `src/components/pokemon-details.jsx` — подробности, эволюции и режимы изображений.
-- `src/components/enamel-pin.jsx` и `enamel-badge/` — подключение Enamel Badge.
-- `src/components/assets/` — оформление и мобильные стили.
-- `src/*.json` — локальный снимок данных каталога, эволюций и характеристик.
-- `public/artwork/` — локальные иллюстрации первых карточек и Gengar.
+- `src/components/main.jsx` — catalog, search, filters and favorites.
+- `src/components/pokemon-details.jsx` — detail sheets and evolution guides.
+- `src/components/battle-snapshot.jsx` — card stats, abilities and battle summaries.
+- `src/components/extra-details.jsx` — on-demand encounters and move details.
+- `src/components/world-map.jsx` — game atlas and location markers.
+- `src/components/berry-bag.jsx` — searchable berry reference.
+- `src/components/enamel-pin.jsx` and `enamel-badge/` — Enamel Badge integration.
+- `src/components/assets/` — responsive styles.
+- `src/*.json` — local catalog and reference data.
+- `public/artwork/`, `public/berries/` and `public/atlas/` — local visual assets.
 
-## Данные и ограничения
+## Data and limitations
 
-Данные основаны на [PokéAPI](https://pokeapi.co/) и включают 1000 записей. Каталог и сведения о покемонах доступны локально. Часть изображений, включая 3D-рендеры и анимации, загружается из [PokéAPI Sprites](https://github.com/PokeAPI/sprites), поэтому для них нужен интернет. При отсутствии варианта отображается обычная иллюстрация, если она доступна.
+The local snapshot contains 1,000 Pokémon records from [PokéAPI](https://pokeapi.co/). Some artwork, sprites and on-demand game data require an internet connection. The 3D render view displays a Pokémon HOME image. Interactive rotation is available in the enamel pin view.
 
-Режим 3D render показывает готовый рендер Pokémon HOME. Интерактивное вращение доступно в режиме Enamel pin. Список приёмов относится к последней доступной группе версий для конкретного покемона.
+Evolution conditions are general PokéAPI records and can vary by game. Learnsets reflect the latest available version group for each Pokémon. Encounter information is loaded on demand. The pixel atlas is schematic and its marker positions do not represent exact in-game coordinates. Berry locations are not mapped.
 
-[Enamel Badge](https://reactdrops.dev/components/logo/enamel-badge) используется по [лицензии ReactDrops](https://reactdrops.dev/license.txt). Уведомления о лицензии сохранены в исходниках компонента. Права на Pokémon и соответствующие изображения принадлежат их правообладателям.
+[Enamel Badge](https://reactdrops.dev/components/logo/enamel-badge) is used under the [ReactDrops license](https://reactdrops.dev/license.txt). License notices are retained in its source files. Pokémon and related artwork belong to their respective rights holders. Additional sprites come from [PokéAPI Sprites](https://github.com/PokeAPI/sprites).
 
-## Пиксельный атлас
+## Author
 
-В разделе **Map** можно выбрать игру, найти локацию и посмотреть записанные встречи. Карта стилизована под пиксельный атлас. Положение меток условное и не повторяет географию игровых карт.
-
-**Pixel berry bag** содержит справочник ягод с пиксельными изображениями, временем роста и вкусами. Места сбора ягод не привязаны к карте.
-
-Автор — [TAMOTO](https://github.com/TAMOTO24).
+[TAMOTO · GitHub](https://github.com/TAMOTO24)
