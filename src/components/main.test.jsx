@@ -47,3 +47,13 @@ test('generation showcase changes families and opens an evolution', () => {
   fireEvent.click(within(showcase).getByRole('button', { name: 'Open Bayleef from generation showcase' }));
   expect(screen.getByRole('dialog', { name: 'Bayleef' })).toBeInTheDocument();
 });
+
+test('generation filter updates the catalog and showcase', () => {
+  render(<Main/>);
+  fireEvent.change(screen.getByRole('combobox', { name: 'Generation' }), { target: { value: 'iii' } });
+  expect(screen.getByRole('heading', { name: /generation iii · hoenn/i })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'View Treecko details' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'View Bulbasaur details' })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByRole('combobox', { name: 'Generation' }), { target: { value: 'all' } });
+  expect(screen.getByRole('button', { name: 'View Bulbasaur details' })).toBeInTheDocument();
+});
