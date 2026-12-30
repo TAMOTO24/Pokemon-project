@@ -1,0 +1,14 @@
+.fade-image { transition: opacity .35s ease, filter .35s ease; }
+.fade-image.image-loading {
+  color: transparent;
+  background: linear-gradient(105deg,#e7e0f1 20%,#f7f3fc 45%,#e7e0f1 70%);
+  background-size: 220% 100%;
+  border-radius: 12px;
+  animation: image-shimmer 1.4s ease-in-out infinite;
+  filter: none;
+}
+.fade-image.image-loaded { opacity: 1; background: transparent; }
+@keyframes image-shimmer { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fade-image { animation: none !important; transition: none !important; }
+}
