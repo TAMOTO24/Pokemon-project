@@ -4,6 +4,7 @@ import { art, number, palette, title, TypeChip } from './pokemon-ui';
 import { EnamelPin } from './enamel-pin';
 import FadeImage from './fade-image';
 import EvolutionItem from './evolution-item';
+import { BattleReadout, PixelPokemon } from './battle-snapshot';
 import { EncounterDetails, MoveDetails } from './extra-details';
 import matchups from '../type-matchups.json';
 import extraData from '../pokemon-extra.json';
@@ -108,16 +109,22 @@ function EvolutionGuide({ chain }) {
   function visit(parent) {
     if (!parent) return;
     parent.next.forEach(child => {
-      steps.push({ from: parent.name, to: child.name, id: child.id, details: child.details });
+      steps.push({ from: parent.name, fromId: parent.id, to: child.name, id: child.id, details: child.details });
       visit(child);
     });
   }
   visit(chain);
   return <section className="evolution-guide detail-panel">
-    <h3>How to evolve</h3>
-    <p className="detail-muted">General PokéAPI conditions. Availability and methods may vary by game.</p>
-    {steps.length ? <ol>{steps.map(step => <li key={step.id}>
-      <strong>{nice(step.from)} <ArrowRight size={14}/> {nice(step.to)}</strong>
+    <div className="guide-heading"><div><span className="detail-id">EVOLUTION FIELD GUIDE</span><h3>How to evolve</h3></div>
+      <span className="guide-count">{steps.length} steps</span></div>
+    <p className="detail-muted">Conditions recorded by PokéAPI. Availability and methods may vary by game.</p>
+    {steps.length ? <div className="guide-grid">{steps.map((step, index) => <article className="guide-step" key={step.id}>
+      <span className="guide-step-number">Step {index + 1}</span>
+      <div className="guide-forms">
+        <div><PixelPokemon id={step.fromId}/><strong>{nice(step.from)}</strong></div>
+        <ArrowRight size={19} aria-hidden="true"/>
+        <div><PixelPokemon id={step.id}/><strong>{nice(step.to)}</strong></div>
+      </div>
       {(step.details.length ? step.details : [null]).map((d, i) => <div className="guide-method" key={i}>
         <div className="guide-method-content">
           {(d?.item || d?.held_item) && <EvolutionItem key={d.item || d.held_item} item={d.item || d.held_item}/>}
@@ -126,7 +133,7 @@ function EvolutionGuide({ chain }) {
           </span>
         </div>
       </div>)}
-    </li>)}</ol> : <p className="detail-muted">No evolution steps recorded.</p>}
+    </article>)}</div> : <p className="detail-muted">No evolution steps recorded.</p>}
   </section>;
 }
 function defensiveTypes(types) {
@@ -233,6 +240,7 @@ export function Details({ item, catalog, pokemonById, onSelect, initialView, fav
       <div className="detail-lower">
         <Evolution chain={catalog.chains[s.chain]} currentId={item.id} onSelect={onSelect} pokemonById={pokemonById}/>
         <EvolutionGuide chain={catalog.chains[s.chain]}/>
+        <BattleReadout item={item}/>
         <EncounterDetails key={item.id} pokemonId={item.id}/>
         <div className="detail-columns">
           <section className="detail-panel"><h3>Base stats <span className="stat-total">Total {total}</span></h3>
