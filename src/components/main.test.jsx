@@ -38,3 +38,12 @@ test('slash focuses search', () => {
   fireEvent.keyDown(document, { key: '/' });
   expect(screen.getByRole('textbox', { name: /search pokémon/i })).toHaveFocus();
 });
+
+test('generation showcase changes families and opens an evolution', () => {
+  render(<Main/>);
+  const showcase = screen.getByRole('region', { name: /generation i · kanto/i });
+  fireEvent.click(within(showcase).getByRole('button', { name: /ii johto/i }));
+  expect(within(showcase).getByRole('heading', { name: /generation ii · johto/i })).toBeInTheDocument();
+  fireEvent.click(within(showcase).getByRole('button', { name: 'Open Bayleef from generation showcase' }));
+  expect(screen.getByRole('dialog', { name: 'Bayleef' })).toBeInTheDocument();
+});
